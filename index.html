@@ -334,8 +334,21 @@
   .sr-cards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
   .sr-cards.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 480px; margin: 0 auto; }
   .sr-cards.grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  /* 牌阵方位布局：每张牌按定义的 [行,列] 坐标落位 */
+  .sr-cards.pos {
+    display: grid; gap: 14px; justify-content: center; margin: 0 auto;
+    width: max-content; max-width: 100%;
+    grid-template-columns: repeat(var(--pos-cols, 3), var(--sr-cw, 110px));
+  }
+  .sr-cards.pos.fluid { width: 100%; grid-template-columns: repeat(var(--pos-cols, 6), minmax(0, 1fr)); }
   .sr-card { text-align: center; flex: 0 1 110px; animation: flipIn .45s ease both; }
-  .sr-cards.grid3 .sr-card, .sr-cards.grid6 .sr-card { flex: none; }
+  .sr-cards.pos .sr-card, .sr-cards.grid3 .sr-card, .sr-cards.grid6 .sr-card { flex: none; }
+  .sr-cards.pos .sr-card { width: 100%; }
+  .sr-pos {
+    display: inline-block; margin-bottom: 5px; font-size: 10.5px; letter-spacing: .4px;
+    color: var(--accent); border: 1px solid var(--chip-line); background: var(--chip-bg);
+    border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+  }
   @keyframes flipIn { from { opacity: 0; transform: rotateY(80deg) scale(.85); } to { opacity: 1; transform: none; } }
   .sr-card img {
     width: 100%; display: block; border-radius: 6px;
@@ -402,6 +415,9 @@
     .spread-result { padding: 18px 14px 20px; }
     .sr-cards { gap: 10px; }
     .sr-card { flex: 0 1 88px; }
+    .sr-cards.pos { --sr-cw: 82px; gap: 10px; }
+    .sr-cards.pos.fluid { width: 100%; }
+    .sr-pos { font-size: 9.5px; padding: 1px 6px; }
     .sr-cards.grid3 { gap: 12px; }
     .sr-cards.grid6 { gap: 7px; }
     .sr-cards.grid6 .sr-card .sr-label { font-size: 9.5px; }
@@ -637,24 +653,51 @@ const CARDS = [
     note: "雷诺曼里最沉重的牌之一，常指难以避免的艰难或精神负担。十字架+棺材=彻底的结束与痛苦。" }
 ];
 const SPREADS = [
-  { g: "⁘ ⁘", name: "两张牌", layout: "line", count: 2, desc: "最基础的组合练习，像「主词+形容词」，适合每日练习和快速问答。" },
-  { g: "⁘ ⁘ ⁘", name: "三张牌", layout: "line", count: 3, desc: "最常用的线性牌阵，可读「过去-现在-未来」或「起因-经过-结果」。" },
-  { g: "⁘✦⁘ ⁘ ⁘", name: "五张牌", layout: "line", count: 5, desc: "多出中心牌和修饰位，信息更完整。" },
-  { g: "▦", name: "九宫格", layout: "grid3", count: 9, desc: "看事件全貌、多方关系，中心牌是核心。" },
-  { g: "▦▦▦▦", name: "大蓝图", layout: "grid6", count: 36, desc: "36 张全开，一般用于年度或重大主题，新手不建议碰。" },
-  { g: "→ → →", name: "线性牌阵", layout: "line", count: 5, desc: "把几张牌按一条线排开，从左到右依次读，靠邻牌组合成句。" },
+  { g: "⁘ ⁘", name: "两张牌", layout: "pos", count: 2, cols: 2,
+    pos: [[1,1],[1,2]], labels: ["左 · 主", "右 · 辅"],
+    desc: "最基础的组合练习，像「主词+形容词」，适合每日练习和快速问答。" },
+  { g: "⁘ ⁘ ⁘", name: "三张牌", layout: "pos", count: 3, cols: 3,
+    pos: [[1,1],[1,2],[1,3]], labels: ["过去", "现在", "未来"],
+    desc: "最常用的线性牌阵，可读「过去-现在-未来」或「起因-经过-结果」。" },
+  { g: "⁘✦⁘ ⁘ ⁘", name: "五张牌", layout: "pos", count: 5, cols: 3,
+    pos: [[2,2],[1,2],[3,2],[2,1],[2,3]], labels: ["中心", "上", "下", "左", "右"],
+    desc: "中心牌为主，上下左右四张修饰；信息更完整。" },
+  { g: "▦", name: "九宫格", layout: "pos", count: 9, cols: 3,
+    pos: [[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[3,1],[3,2],[3,3]],
+    labels: ["左上", "上", "右上", "左", "中心", "右", "左下", "下", "右下"],
+    desc: "看事件全貌、多方关系，中心牌是核心。" },
+  { g: "▦▦▦▦", name: "大蓝图", layout: "grid6", count: 36,
+    desc: "36 张全开，一般用于年度或重大主题，新手不建议碰。" },
+  { g: "→ → →", name: "线性牌阵", layout: "pos", count: 5, cols: 5,
+    pos: [[1,1],[1,2],[1,3],[1,4],[1,5]], labels: ["1", "2", "3", "4", "5"],
+    desc: "把几张牌按一条线排开，从左到右依次读，靠邻牌组合成句。" },
   { g: "✎", name: "练习建议", layout: "", count: 0, desc: "手头没牌时，把 36 个牌名写纸条剪开，练双牌组合和三张线性；按「快/慢、私/公、清晰/模糊、轻/重」给牌分类，比死记单张牌义更快建立语感。" }
 ];
 const TAROT_CARDS = [{"n":1,"name":"愚人","en":"The Fool","file":"Fool.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["新的开始","新的旅程","自由","纯真","无限潜力"],"normal":"新的开始，新的旅程，自由，纯真，无限潜力，冒险，理想主义，自发性","reversed":"鲁莽，粗心，心烦意乱，幼稚，愚蠢，容易上当受骗，古板，沉闷"},{"n":2,"name":"魔术师","en":"The Magician","file":"Magician.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["意志力","欲望","足智多谋","强大的技巧与能力","注意力"],"normal":"意志力，欲望，足智多谋，强大的技巧与能力，注意力，积极行动，愿望实现","reversed":"操纵，狡猾，诡计，幻觉，欺骗，才能被浪费或用到错误的方向"},{"n":3,"name":"女祭司","en":"The High Priestess","file":"High_Priestess.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["直觉","神秘","灵性","更高的力量","更高的智慧"],"normal":"直觉，神秘，灵性，更高的力量，更高的智慧，内心的声音，平衡，调和","reversed":"被压抑的直觉，隐藏的动机，肤浅，混乱，认知失调"},{"n":4,"name":"女皇","en":"The Empress","file":"Empress.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["神圣的女性","充足的活力","感官的享受","生育能力","孕育"],"normal":"神圣的女性，充足的活力，感官的享受，生育能力，孕育，创造力，美，丰富，自然","reversed":"不安全感，霸道，过强的控制欲，疏忽，缺乏成长，缺乏感受能力"},{"n":5,"name":"皇帝","en":"The Emperor","file":"Emperor.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["世俗力量","自律","稳定","实用","权威"],"normal":"世俗力量，自律，稳定，实用，权威，控制，纪律","reversed":"暴君，霸道，死板，固执，缺乏纪律，缺乏自律，缺乏掌控，鲁莽"},{"n":6,"name":"教皇","en":"The Hierophant","file":"Hierophant.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["传统","社会规范","教育","知识","信仰"],"normal":"传统，社会规范，教育，知识，信仰","reversed":"叛逆，打破常规，不循规蹈矩，新方法，无知"},{"n":7,"name":"恋人","en":"The Lovers","file":"Lovers.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["被祝福的爱","平衡","调和的关系","浪漫","暗示可以开展新的关系或关系的新阶段。"],"normal":"被祝福的爱，平衡、调和的关系，浪漫，暗示可以开展新的关系或关系的新阶段。","reversed":"不和谐、不平衡的关系，关系的停滞，冲突，分离，错误选择，优柔寡断"},{"n":8,"name":"战车","en":"The Chariot","file":"Chariot.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["训练有素的心智","前进的力量","守护初心","控制相互对抗的力量","协调冲突"],"normal":"训练有素的心智，前进的力量，守护初心，控制相互对抗的力量，协调冲突，成功","reversed":"未解决的冲突，矛盾，情绪的失衡，受到阻碍，忘记初心，忘记要守护的东西。"},{"n":9,"name":"力量","en":"Strength","file":"Strength.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["内心平静而柔和的力量","理智的力量","爱的力量","勇气","信心"],"normal":"内心平静而柔和的力量，理智的力量，爱的力量，勇气，信心，同情心，自信","reversed":"软弱，恐惧，无力感，缺乏自信"},{"n":10,"name":"隐士","en":"The Hermit","file":"Hermit.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["独处","内省","沉思","寻找自我","寻找智慧"],"normal":"独处，内省，沉思，寻找自我，寻找智慧","reversed":"缺乏省思，迷失方向，孤独，回归社会"},{"n":11,"name":"命运之轮","en":"The Wheel of Fortune","file":"Wheel_of_Fortune.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["改变","新的开始","命运","时来运转","意外事件"],"normal":"改变，新的开始，命运，时来运转，意外事件","reversed":"时机未到，坏运气，当前的课题还未完成，重复"},{"n":12,"name":"正义","en":"Justice","file":"Justice.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["正义","公正","诚实","平衡","法律"],"normal":"正义，公正，诚实，平衡，法律，真理，承担责任，付出将有公正的回报","reversed":"不公正，不诚实，腐败，不平衡，逃避责任"},{"n":13,"name":"倒吊人","en":"The Hanged Man","file":"Hanged_Man.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["换个角度看问题","静心省思","等待","牺牲","顺从命运安排"],"normal":"换个角度看问题，静心省思，等待，牺牲，顺从命运安排，平静从容","reversed":"停滞不前，不感兴趣，视角受限，钻牛角尖"},{"n":14,"name":"死亡","en":"Death","file":"Death.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["结局","新生","放手","顺从于改变"],"normal":"结局，新生，放手，顺从于改变","reversed":"畏惧改变，抵制变化，不肯放手，停滞不前，衰败"},{"n":15,"name":"节制","en":"Temperance","file":"Temperance.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["平衡","和平","耐心","节制","平静"],"normal":"平衡，和平，耐心，节制，平静，安宁，和谐，调和，沟通","reversed":"偏执，极端，不节制，不和谐，鲁莽，草率"},{"n":16,"name":"魔鬼","en":"The Devil","file":"Devil.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["欲望的枷锁","不纯粹","被束缚的关系","窒息或无力感","成瘾"],"normal":"欲望的枷锁，不纯粹、被束缚的关系，窒息或无力感，成瘾，痴迷","reversed":"独立，自由，释放，夺回掌控权，理性战胜欲望"},{"n":17,"name":"高塔","en":"The Tower","file":"Tower.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["突然的","无可避免的改变","破坏性","爆发性的事件","灾难"],"normal":"突然的、无可避免的改变，破坏性、爆发性的事件，灾难，混乱","reversed":"可能表示抗拒改变，拒绝放开你所压抑的东西，但这可能会带来更大的爆发。改变迟早要发生"},{"n":18,"name":"星星","en":"The Star","file":"Star.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["希望","灵感","宁静","和平","疗愈"],"normal":"希望，灵感，宁静，和平，疗愈，创造力，生命力","reversed":"失去潜意识的能量，失去保持内在平和和信心的能力，失去创造力和灵感，失去希望"},{"n":19,"name":"月亮","en":"The Moon","file":"Moon.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["恐惧","不安","疯狂","错觉","不确定性"],"normal":"恐惧，不安，疯狂，错觉，不确定性，混乱。指导你通过梦或是想象探索你的潜意识，正视你的恐惧和不安。","reversed":"拒绝对潜意识的探索，对事件的认识停留在表面。隐藏的事物逐渐浮现，因而恐惧、不安的情绪有所减弱。"},{"n":20,"name":"太阳","en":"The Sun","file":"Sun.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["光明","幸福","成功","乐观","活力"],"normal":"光明，幸福，成功，乐观，活力，欢乐，纯真，满足","reversed":"过度热情，悲观，不切实际的期望，自负，较小的成功，或成功了仍不满足。可能是乌云暂时遮住了阳光，仍有一些恐惧、怀疑和困难尚未克服。"},{"n":21,"name":"审判","en":"Judgement","file":"Judgement.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["自我评判","觉醒","更新","清算","清晰的判断力。审判指示你将过去经验做出结论"],"normal":"自我评判，觉醒，更新，清算，清晰的判断力。审判指示你将过去经验做出结论，以此作为超越它的步骤。","reversed":"抗拒人生的转变，抗拒命运的召唤。可能做出错误的决定或错过重要的讯息，需多加防范。"},{"n":22,"name":"世界","en":"The World","file":"World.jpg","group":"大阿卡纳","suit":"大阿卡纳","kw":["完成","完满","和谐","发自内心的快乐满足和持久的成功。可能暗示旅行。"],"normal":"完成，完满，和谐，发自内心的快乐满足和持久的成功。可能暗示旅行。","reversed":"不完满，空虚，不持久的成功，旅行"},{"n":23,"name":"权杖一","en":"Ace of Wands","file":"Wands01.jpg","group":"小阿卡纳","suit":"权杖","kw":["灵感","创意","新计划","新激情","热情"],"normal":"灵感，创意，新计划，新激情，热情，活力","reversed":"延缓，阻碍，缺乏激情，缺乏活力，犹豫不决，灵感枯竭"},{"n":24,"name":"权杖二","en":"Two of Wands","file":"Wands02.jpg","group":"小阿卡纳","suit":"权杖","kw":["制定计划","迈出第一步","做出决定","离开舒适区","承担风险"],"normal":"制定计划，迈出第一步，做出决定，离开舒适区，承担风险","reversed":"糟糕的计划，过度分析，不采取行动，谨慎行事，规避风险"},{"n":25,"name":"权杖三","en":"Three of Wands","file":"Wands03.jpg","group":"小阿卡纳","suit":"权杖","kw":["前进的势头","信心","扩张","增长","远见"],"normal":"前进的势头，信心，扩张，增长，远见，向前看，新的阶段，将计划付诸实践","reversed":"限制，局限，缺乏进展，障碍，延误，沮丧，反思"},{"n":26,"name":"权杖四","en":"Four of Wands","file":"Wands04.jpg","group":"小阿卡纳","suit":"权杖","kw":["社群","家庭","庆祝活动","团聚","聚会"],"normal":"社群，家庭，庆祝活动，团聚，聚会，稳定，归属感","reversed":"缺乏支持，不稳定，不受欢迎，短暂性，缺乏根基，家庭冲突"},{"n":27,"name":"权杖五","en":"Five of Wands","file":"Wands05.jpg","group":"小阿卡纳","suit":"权杖","kw":["冲突","竞争","争论","侵略性","紧张"],"normal":"冲突，竞争，争论，侵略性，紧张，对手，自我冲突","reversed":"结束冲突，合作，协议，休战，避免冲突；也可能是不公平的竞争（欺诈、作弊等）"},{"n":28,"name":"权杖六","en":"Six of Wands","file":"Wands06.jpg","group":"小阿卡纳","suit":"权杖","kw":["自信","成功","胜利","凯旋","好消息"],"normal":"自信，成功，胜利，凯旋，好消息，好的进展，认可，赞美","reversed":"失败，缺乏认可，缺乏成就感，过度骄傲自满"},{"n":29,"name":"权杖七","en":"Seven of Wands","file":"Wands07.jpg","group":"小阿卡纳","suit":"权杖","kw":["面临挑战","遭到反对","冲突对立的局面","自卫反击"],"normal":"面临挑战，遭到反对，冲突对立的局面，自卫反击","reversed":"陷入焦虑，优柔寡断，没用勇气面对挑战，不利的局势，放弃，承认失败"},{"n":30,"name":"权杖八","en":"Eight of Wands","file":"Wands08.jpg","group":"小阿卡纳","suit":"权杖","kw":["迅速","自由","旅行","自由流动","不受约束的能量"],"normal":"迅速，自由，旅行，自由流动、不受约束的能量","reversed":"进展过于迅速而失控，准备不充分；欲速则不达，进展受阻，延误，等待"},{"n":31,"name":"权杖九","en":"Nine of Wands","file":"Wands09.jpg","group":"小阿卡纳","suit":"权杖","kw":["最后一搏","坚持","勇气","韧性","毅力"],"normal":"最后一搏，坚持，勇气，韧性，毅力，接近成功，疲劳","reversed":"固执，死板，防御，拒绝妥协，放弃"},{"n":32,"name":"权杖十","en":"Ten of Wands","file":"Wands10.jpg","group":"小阿卡纳","suit":"权杖","kw":["负担","责任","职责","压力","义务"],"normal":"负担，责任，职责，压力，义务，精疲力竭，挣扎，奋斗","reversed":"承担过多的责任，压力过大，崩溃"},{"n":33,"name":"权杖侍卫","en":"Page of Wands","file":"Wands11.jpg","group":"小阿卡纳","suit":"权杖","kw":["冒险","兴奋","新鲜的想法","开朗","热情"],"normal":"冒险，兴奋，新鲜的想法，开朗，热情，活泼，天真，坦率，精力充沛，无所畏惧，性格外向","reversed":"三分钟热度，顽皮，缺乏想法，懒惰，无聊"},{"n":34,"name":"权杖骑士","en":"Knight of Wands","file":"Wands12.jpg","group":"小阿卡纳","suit":"权杖","kw":["勇敢的","迷人的","英雄气概的","自由的精神","性格火热"],"normal":"勇敢的，迷人的，英雄气概的，自由的精神，性格火热、充满活力的行动派","reversed":"傲慢的，鲁莽的，没有耐心的，缺乏自我控制，消极，易怒，霸道"},{"n":35,"name":"权杖王后","en":"Queen of Wands","file":"Wands13.jpg","group":"小阿卡纳","suit":"权杖","kw":["自信","热情","坚定","有魅力","阳光开朗"],"normal":"自信，热情，坚定，有魅力，阳光开朗，乐观，富有灵感，直觉灵敏，强大的内心，丰收，财运，","reversed":"专横，善妒，欺软怕硬，不够自信，控制欲，内心力量的匮乏"},{"n":36,"name":"权杖国王","en":"King of Wands","file":"Wands14.jpg","group":"小阿卡纳","suit":"权杖","kw":["领导力","远见","大局观","控制","大胆的决定"],"normal":"领导力，远见，大局观，控制，大胆的决定，野心，干劲，创造力","reversed":"一个可能是暴虐也可能萎靡的人，但终究是因为自己内心能量不足，无法掌控身边的事物。"},{"n":37,"name":"圣杯一","en":"Ace of Cups","file":"Cups01.jpg","group":"小阿卡纳","suit":"圣杯","kw":["情感上的满足","新情感的开端","创造力","灵性","直觉"],"normal":"情感上的满足，新情感的开端，创造力，灵性，直觉，收获快乐、爱和喜悦","reversed":"冷漠，空虚，情感挫折，创造力受阻，感觉不到被爱，心情阴郁"},{"n":38,"name":"圣杯二","en":"Two of Cups","file":"Cups02.jpg","group":"小阿卡纳","suit":"圣杯","kw":["团结","伙伴关系","恋爱","相互吸引","联系"],"normal":"团结，伙伴关系，恋爱，相互吸引，联系，联合，相互尊重","reversed":"关系中不和谐的因素，不平等的关系，沟通不畅，分离、分手"},{"n":39,"name":"圣杯三","en":"Three of Cups","file":"Cups03.jpg","group":"小阿卡纳","suit":"圣杯","kw":["友谊","团聚","聚会","庆祝活动"],"normal":"友谊，团聚，聚会，庆祝活动","reversed":"流言蜚语，丑闻，孤立，孤独，不和谐、不稳定的团队，合作失败，友谊破裂"},{"n":40,"name":"圣杯四","en":"Four of Cups","file":"Cups04.jpg","group":"小阿卡纳","suit":"圣杯","kw":["冷漠","沉思","失去连结","忧郁","无聊"],"normal":"冷漠，沉思，失去连结，忧郁，无聊，拒绝，漠不关心，失落","reversed":"清醒，觉察，接受，重燃热情"},{"n":41,"name":"圣杯五","en":"Five of Cups","file":"Cups05.jpg","group":"小阿卡纳","suit":"圣杯","kw":["悲伤","失落","失望。但提醒我们意识到身后仍有退路（支持","希望）。"],"normal":"悲伤、失落、失望。但提醒我们意识到身后仍有退路（支持、希望）。","reversed":"当事人意识到自己仍保有的部分，从悲伤中走出来投入新的生活；重拾信心，看见积极的方面；知足常乐"},{"n":42,"name":"圣杯六","en":"Six of Cups","file":"Cups06.jpg","group":"小阿卡纳","suit":"圣杯","kw":["童年","怀旧","回忆","思乡","照顾"],"normal":"童年，怀旧，回忆，思乡，照顾、安全和保障","reversed":"沉溺于过去，不安，被抛弃、被忽视，向前看，离家，独立"},{"n":43,"name":"圣杯七","en":"Seven of Cups","file":"Cups07.jpg","group":"小阿卡纳","suit":"圣杯","kw":["幻象","梦境","不切实际的幻想","许多选择","迷茫"],"normal":"幻象，梦境，不切实际的幻想，许多选择，迷茫","reversed":"缺乏目标，混乱，分心；云开雾散，看清内心，做出选择，梦想成真"},{"n":44,"name":"圣杯八","en":"Eight of Cups","file":"Cups08.jpg","group":"小阿卡纳","suit":"圣杯","kw":["抛弃","放手","跳脱出旧有的功绩（或束缚）","追寻更高的境界"],"normal":"抛弃，放手，跳脱出旧有的功绩（或束缚），追寻更高的境界","reversed":"停滞不前，单调乏味，拒绝突破，拒绝离开现有的环境"},{"n":45,"name":"圣杯九","en":"Nine of Cups","file":"Cups09.jpg","group":"小阿卡纳","suit":"圣杯","kw":["荣耀","成功","梦想成真","成就感","满足"],"normal":"荣耀，成功，梦想成真，成就感，满足，享乐，幸福圆满","reversed":"不快乐，缺乏成就感，失望；可能期望通过世俗的享乐或成功来弥补内心的空虚或是爱的缺失，然而并不会成功。"},{"n":46,"name":"圣杯十","en":"Ten of Cups","file":"Cups10.jpg","group":"小阿卡纳","suit":"圣杯","kw":["幸福","归家","团圆","家庭和睦"],"normal":"幸福，归家，团圆，家庭和睦","reversed":"家庭不和，关系不和；或是个人脱离团体、离群索居、拒绝他人的爱"},{"n":47,"name":"圣杯侍卫","en":"Page of Cups","file":"Cups11.jpg","group":"小阿卡纳","suit":"圣杯","kw":["理想主义","情感细腻","好奇","想象力丰富","天真"],"normal":"理想主义，情感细腻，好奇，想象力丰富，天真、纯真、童真","reversed":"情感脆弱，不成熟，天马行空而不切实际；因缺乏安全感而过度提防，拒绝他人善意"},{"n":48,"name":"圣杯骑士","en":"Knight of Cups","file":"Cups12.jpg","group":"小阿卡纳","suit":"圣杯","kw":["理想主义者","迷人","艺术","优雅","梦想家"],"normal":"理想主义者，迷人，艺术，优雅，梦想家，浪漫","reversed":"失望，发脾气，情绪化，虚荣，花心，不切实际"},{"n":49,"name":"圣杯王后","en":"Queen of Cups","file":"Cups13.jpg","group":"小阿卡纳","suit":"圣杯","kw":["怜悯","温暖","仁慈","敏感细腻","直觉"],"normal":"怜悯，温暖，仁慈，敏感细腻，直觉，疗愈","reversed":"不安全感，付出太多，过度敏感，情绪化，脆弱，依赖，殉道者"},{"n":50,"name":"圣杯国王","en":"King of Cups","file":"Cups14.jpg","group":"小阿卡纳","suit":"圣杯","kw":["慈爱","温和体贴","宽容","慷慨","奉献"],"normal":"慈爱，温和体贴，宽容，慷慨，奉献，情感成熟，智慧，富有耐心","reversed":"不知所措，焦虑，冷漠，压抑，退缩，控制欲强，自私"},{"n":51,"name":"宝剑一","en":"Ace of Swords","file":"Swords01.jpg","group":"小阿卡纳","suit":"宝剑","kw":["广阔的视野","力量","专注","决心","真理"],"normal":"广阔的视野，力量，专注，决心，真理，突破","reversed":"敌意，争吵，伤害，破坏，野蛮，混乱"},{"n":52,"name":"宝剑二","en":"Two of Swords","file":"Swords02.jpg","group":"小阿卡纳","suit":"宝剑","kw":["僵局","困难的选择","逃避","抗拒","被蒙蔽"],"normal":"僵局，困难的选择，逃避，抗拒，被蒙蔽","reversed":"犹豫不决，焦虑不安，信息太多，没有正确的选择；打破僵局，真相大白"},{"n":53,"name":"宝剑三","en":"Three of Swords","file":"Swords03.jpg","group":"小阿卡纳","suit":"宝剑","kw":["心碎","分离","悲伤","孤立","损失"],"normal":"心碎，分离，悲伤，孤立，损失，创伤，泪水","reversed":"愈合，宽恕，恢复，和解；压抑的情绪，封闭自己"},{"n":54,"name":"宝剑四","en":"Four of Swords","file":"Swords04.jpg","group":"小阿卡纳","suit":"宝剑","kw":["休养","放松","和平","避难所","自我保护"],"normal":"休养，放松，和平，避难所，自我保护，恢复活力","reversed":"恢复，觉醒，重新投入生活，积极入世；倦怠，不安"},{"n":55,"name":"宝剑五","en":"Five of Swords","file":"Swords05.jpg","group":"小阿卡纳","suit":"宝剑","kw":["争论","纠纷","攻击","欺凌","恐吓"],"normal":"争论，纠纷，攻击，欺凌，恐吓，冲突，敌意，自私","reversed":"和解，妥协，报复，失败，遗憾，悔恨，及时止损"},{"n":56,"name":"宝剑六","en":"Six of Swords","file":"Swords06.jpg","group":"小阿卡纳","suit":"宝剑","kw":["继续向前","离去","离开舒适圈","接受教训"],"normal":"继续向前，离去，离开舒适圈，接受教训","reversed":"沉溺于过去，不愿改变，逃避问题，被困住"},{"n":57,"name":"宝剑七","en":"Seven of Swords","file":"Swords07.jpg","group":"小阿卡纳","suit":"宝剑","kw":["谎言","诡计","阴谋","战略","可能失败的计划"],"normal":"谎言，诡计，阴谋，战略，可能失败的计划，阴险，狡猾","reversed":"忏悔，良心发现，合作商讨"},{"n":58,"name":"宝剑八","en":"Eight of Swords","file":"Swords08.jpg","group":"小阿卡纳","suit":"宝剑","kw":["被困","被限制","被陷害","无助","被蒙蔽"],"normal":"被困，被限制，被陷害，无助，被蒙蔽，看不到可能的出路","reversed":"自由，释放，觉醒，掌控局面，幸存"},{"n":59,"name":"宝剑九","en":"Nine of Swords","file":"Swords09.jpg","group":"小阿卡纳","suit":"宝剑","kw":["恐惧","焦虑","消极","崩溃","绝望"],"normal":"恐惧，焦虑，消极，崩溃，绝望，噩梦","reversed":"噩梦结束，恢复精神，重拾信心，学会应对恐惧"},{"n":60,"name":"宝剑十","en":"Ten of Swords","file":"Swords10.jpg","group":"小阿卡纳","suit":"宝剑","kw":["毁灭","失败","苦涩","崩溃","受害"],"normal":"毁灭，失败，苦涩，崩溃，受害，背叛","reversed":"幸存，改善，痊愈，吸取经验教训"},{"n":61,"name":"宝剑侍卫","en":"Page of Swords","file":"Swords11.jpg","group":"小阿卡纳","suit":"宝剑","kw":["好奇","机智","思维敏捷","健谈","善于沟通"],"normal":"好奇，机智，思维敏捷，健谈，善于沟通，灵感，警觉","reversed":"散漫，愤世嫉俗，讽刺，流言蜚语，侮辱，粗鲁，缺乏规划"},{"n":62,"name":"宝剑骑士","en":"Knight of Swords","file":"Swords12.jpg","group":"小阿卡纳","suit":"宝剑","kw":["自信","直接","急性子","聪明","大胆"],"normal":"自信，直接，急性子，聪明，大胆，专注，完美主义，雄心勃勃","reversed":"粗鲁，蛮横，欺凌，侵略性，牙尖嘴利，恶毒，无情，傲慢"},{"n":63,"name":"宝剑王后","en":"Queen of Swords","file":"Swords13.jpg","group":"小阿卡纳","suit":"宝剑","kw":["诚实","独立","有原则","公平","冷静理智"],"normal":"诚实，独立，有原则，公平，冷静理智，批评建议，客观，敏锐，洞察力，决断力","reversed":"悲观，苛刻，痛苦，铁石心肠，讥讽，残忍，孤独，分离"},{"n":64,"name":"宝剑国王","en":"King of Swords","file":"Swords14.jpg","group":"小阿卡纳","suit":"宝剑","kw":["理智","权威","纪律","律法","诚信"],"normal":"理智，权威，纪律，律法，诚信，道德，严肃，严格","reversed":"不理智，独裁，压迫，不人道，控制，冷酷，不诚实"},{"n":65,"name":"星币一","en":"Ace of Pentacles","file":"Pents01.jpg","group":"小阿卡纳","suit":"星币","kw":["新机会","资源","财富","丰富","繁荣"],"normal":"新机会，资源，财富，丰富，繁荣，安全，稳定","reversed":"错失机会，稀缺，匮乏，不稳定，吝啬，投资失败，亏空，支出"},{"n":66,"name":"星币二","en":"Two of Pentacles","file":"Pents02.jpg","group":"小阿卡纳","suit":"星币","kw":["平衡","适应","足智多谋","灵活","娱乐"],"normal":"平衡，适应，足智多谋，灵活，娱乐","reversed":"失衡，无组织，不知所措，混乱，古板僵化，不懂变通"},{"n":67,"name":"星币三","en":"Three of Pentacles","file":"Pents03.jpg","group":"小阿卡纳","suit":"星币","kw":["团队合作","共同目标","协作","学徒制","计划"],"normal":"团队合作，共同目标，协作，学徒制，计划，知识和经验","reversed":"缺乏凝聚力，缺乏团队精神，团队不和，经验或能力不足，计划不周"},{"n":68,"name":"星币四","en":"Four of Pentacles","file":"Pents04.jpg","group":"小阿卡纳","suit":"星币","kw":["占有欲","不安全感","警戒","囤积","吝啬"],"normal":"占有欲，不安全感，警戒，囤积，吝啬，稳定，安全，储蓄，物欲，财富，节俭，守成","reversed":"慷慨，给予，支出，开放，财务不安全，乱花钱，亏损"},{"n":69,"name":"星币五","en":"Five of Pentacles","file":"Pents05.jpg","group":"小阿卡纳","suit":"星币","kw":["困难","损失","被抛弃感","逆境","挣扎"],"normal":"困难，损失，被抛弃感，逆境，挣扎，失业，疏远，耻辱，相互扶持","reversed":"混乱，毁灭，绝望；化险为夷，克服逆境"},{"n":70,"name":"星币六","en":"Six of Pentacles","file":"Pents06.jpg","group":"小阿卡纳","suit":"星币","kw":["慷慨","慈善","帮助","支持","分享"],"normal":"慷慨，慈善，帮助，支持，分享，感恩","reversed":"吝啬，过于慷慨，有条件的好处，不平等，勒索"},{"n":71,"name":"星币七","en":"Seven of Pentacles","file":"Pents07.jpg","group":"小阿卡纳","suit":"星币","kw":["收获","回报","结果","成长","进步"],"normal":"收获，回报，结果，成长，进步，毅力，耐心，计划，耕耘","reversed":"未完成的工作，拖延，缺少努力，浪费，缺乏成长，挫折，急躁，回报不令人满意，还未到收获的时候"},{"n":72,"name":"星币八","en":"Eight of Pentacles","file":"Pents08.jpg","group":"小阿卡纳","suit":"星币","kw":["技巧","才能","勤奋","专注","高标准"],"normal":"技巧，才能，勤奋，专注，高标准，精益求精，勤学苦练，付出","reversed":"低质量，工作仓促，偷工减料，声誉不佳，缺乏动力，平庸，懒惰，水平低下，无前途的工作，过于劳累"},{"n":73,"name":"星币九","en":"Nine of Pentacles","file":"Pents09.jpg","group":"小阿卡纳","suit":"星币","kw":["成功","成就","休闲","物质保障","独立"],"normal":"成功，成就，休闲，物质保障，独立，物质或精神富足，生活充实，付出收到回报，自信","reversed":"戒备心强，生活无度，经济困难，生活来源不稳定，乱花钱，肤浅"},{"n":74,"name":"星币十","en":"Ten of Pentacles","file":"Pents10.jpg","group":"小阿卡纳","suit":"星币","kw":["遗产","根基稳固","家庭","祖先","继承"],"normal":"遗产，根基稳固，家庭，祖先，继承，富裕，稳定，持久的事业","reversed":"家庭纠纷，破产，债务，转瞬即逝的成功，财产纠纷，不稳定，打破传统"},{"n":75,"name":"星币侍卫","en":"Page of Pentacles","file":"Pents11.jpg","group":"小阿卡纳","suit":"星币","kw":["雄心勃勃","勤奋","目标导向","计划性强","始终如一"],"normal":"雄心勃勃，勤奋，目标导向，计划性强，始终如一，勤奋好学，脚踏实地，忠诚，可靠，亲近自然","reversed":"愚蠢，不成熟，不负责任，懒惰，心浮气躁，成绩不佳，拖延，错过机会，前景灰暗"},{"n":76,"name":"星币骑士","en":"Knight of Pentacles","file":"Pents12.jpg","group":"小阿卡纳","suit":"星币","kw":["实事求是","可靠","高效","坚忍不拔","慢条斯理"],"normal":"实事求是，可靠，高效，坚忍不拔，慢条斯理，勤奋，投入，耐心，保守","reversed":"工作狂，懒惰，沉闷，无聊，被动，小气，不负责任，赌徒，风险投资"},{"n":77,"name":"星币王后","en":"Queen of Pentacles","file":"Pents13.jpg","group":"小阿卡纳","suit":"星币","kw":["慷慨","有爱心","养育","恋家","良好的商业意识"],"normal":"慷慨、有爱心，养育，恋家，良好的商业意识，理财，实用主义，温柔宽厚，安慰，热情，繁荣","reversed":"自私，嫉妒，缺乏安全感，贪婪，物质(adj.)，严苛，自以为是"},{"n":78,"name":"星币国王","en":"King of Pentacles","file":"Pents14.jpg","group":"小阿卡纳","suit":"星币","kw":["富足","繁荣","安稳","雄心勃勃","持之以恒"],"normal":"富足，繁荣，安稳，雄心勃勃，持之以恒，勤奋刻苦，事业有成，慷慨，稳重，可靠","reversed":"贪婪，自私，物质(adj.)，大男子主义，理财失败，赌徒，占有欲强"}];
 
 const TAROT_SPREADS = [
-  { g: "✦", name: "单张指引", layout: "line", count: 1, desc: "每日一牌。抽一张，作为当下状态的提醒。" },
-  { g: "✦ ✦ ✦", name: "三张牌阵", layout: "line", count: 3, desc: "过去 - 现在 - 未来，或身 - 心 - 灵，最经典的线性牌阵。" },
-  { g: "△", name: "圣三角", layout: "grid3", count: 3, desc: "呈三角摆放，看事情的起因、现状与走向。" },
-  { g: "⁘ ⁘ ⁘ ⁘", name: "四元素", layout: "line", count: 4, desc: "火（行动）、水（情感）、风（思考）、土（现实）四个维度。" },
-  { g: "▦", name: "九宫格", layout: "grid3", count: 9, desc: "铺开九张看事件全貌，中心牌是核心。" },
-  { g: "✧", name: "二择一", layout: "line", count: 2, desc: "两张牌分别代表两个选项的走向，适合简单取舍。" },
-  { g: "✦ ✦ ✦ ✦ ✦", name: "五张十字", layout: "line", count: 5, desc: "中心牌为现状，上下左右四张分别看影响与建议。" }
+  { g: "✦", name: "单张指引", layout: "pos", count: 1, cols: 1,
+    pos: [[1,1]], labels: ["今日"],
+    desc: "每日一牌。抽一张，作为当下状态的提醒。" },
+  { g: "✦ ✦ ✦", name: "三张牌阵", layout: "pos", count: 3, cols: 3,
+    pos: [[1,1],[1,2],[1,3]], labels: ["过去", "现在", "未来"],
+    desc: "过去 - 现在 - 未来，或身 - 心 - 灵，最经典的线性牌阵。" },
+  { g: "△", name: "圣三角", layout: "pos", count: 3, cols: 3,
+    pos: [[1,2],[2,1],[2,3]], labels: ["起因 · 顶", "现状 · 左", "走向 · 右"],
+    desc: "呈三角摆放，顶部一张、底部两张，看事情的起因、现状与走向。" },
+  { g: "⁘ ⁘ ⁘ ⁘", name: "四元素", layout: "pos", count: 4, cols: 3,
+    pos: [[2,2],[1,2],[2,1],[2,3]], labels: ["中心 · 火", "上 · 水", "左 · 风", "右 · 土"],
+    desc: "火（行动）、水（情感）、风（思考）、土（现实）四个维度。" },
+  { g: "▦", name: "九宫格", layout: "pos", count: 9, cols: 3,
+    pos: [[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[3,1],[3,2],[3,3]],
+    labels: ["左上", "上", "右上", "左", "中心", "右", "左下", "下", "右下"],
+    desc: "铺开九张看事件全貌，中心牌是核心。" },
+  { g: "✧", name: "二择一", layout: "pos", count: 2, cols: 2,
+    pos: [[1,1],[1,2]], labels: ["选项 A", "选项 B"],
+    desc: "两张牌分别代表两个选项的走向，适合简单取舍。" },
+  { g: "✦ ✦ ✦ ✦ ✦", name: "五张十字", layout: "pos", count: 5, cols: 3,
+    pos: [[2,2],[1,2],[3,2],[2,1],[2,3]], labels: ["中心 · 现状", "上 · 影响", "下 · 根源", "左 · 过去", "右 · 未来"],
+    desc: "中心牌为现状，上下左右四张分别看影响与建议。" }
 ];
 
 /* ============ 版本状态 ============ */
@@ -790,9 +833,17 @@ function runSpread(s) {
   setText("srTitle", s.name + " · 抽牌结果");
   setText("srSub", "共 " + s.count + " 张 · 不重复抽取 · 只看牌面，不给解释");
   srCards.className = "sr-cards " + s.layout;
+  srCards.style.setProperty("--pos-cols", s.cols || 3);
   srCards.innerHTML = cards.map(function (c, i) {
     var delay = Math.min(i * (s.count > 20 ? 18 : 60), 900);
-    return '<div class="sr-card" style="animation-delay:' + delay + 'ms">' +
+    var style = "animation-delay:" + delay + "ms";
+    var posTag = "";
+    if (s.layout === "pos" && s.pos && s.pos[i]) {
+      style += ";grid-area:" + s.pos[i][0] + " / " + s.pos[i][1];
+      if (s.labels && s.labels[i]) posTag = '<div class="sr-pos">' + s.labels[i] + "</div>";
+    }
+    return '<div class="sr-card" style="' + style + '">' +
+      posTag +
       '<img src="' + imgOf(c) + '" alt="' + c.name + '" loading="lazy">' +
       '<div class="sr-label"><span class="n">' + c.n + "</span>" + c.name + "</div>" +
       "</div>";
