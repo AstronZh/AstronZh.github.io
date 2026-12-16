@@ -506,7 +506,7 @@
       border: 1px solid var(--chip-line);
     }
     .st-mark svg { width: 15px; height: 15px; fill: var(--accent); }
-    .st-text { display: inline-flex; flex-direction: column; line-height: 1.05; }
+    .st-text { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
     .st-own { font-size: 10px; letter-spacing: 1.5px; opacity: .75; }
     .st-tools { font-size: 14px; font-weight: 700; letter-spacing: .5px; }
     body[data-mode="tarot"] .st-mark { box-shadow: 0 0 10px rgba(232, 198, 117, .28); }
@@ -554,11 +554,11 @@
       <button class="bs-tab active" id="bsLenormand" type="button" data-mode="lenormand" aria-pressed="true"><span class="bs-icon">✦</span>Lenormand</button>
       <button class="bs-tab" id="bsTarot" type="button" data-mode="tarot" aria-pressed="false"><span class="bs-icon">✧</span>Tarot</button>
     </div>
-    <div class="site-title" aria-label="Ewan's Tools">
+    <div class="site-title" aria-label="Ewan Fortune">
+      <span class="st-text"><span class="st-own">Ewan</span><span class="st-tools">Fortune</span></span>
       <span class="st-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 3.2 C13.2 8 16 10.8 20.8 12 C16 13.2 13.2 16 12 20.8 C10.8 16 8 13.2 3.2 12 C8 10.8 10.8 8 12 3.2 Z"/></svg>
       </span>
-      <span class="st-text"><span class="st-own">Ewan's</span><span class="st-tools">Tools</span></span>
     </div>
     <div class="topnav">
       <a href="#draw" id="navDraw">随机抽牌</a>
