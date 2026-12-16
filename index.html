@@ -422,7 +422,7 @@
   .sr-cards.pos {
     display: grid; gap: 14px; justify-content: center; margin: 0 auto;
     width: max-content; max-width: 100%;
-    grid-template-columns: repeat(var(--pos-cols, 3), var(--sr-cw, 110px));
+    grid-template-columns: repeat(var(--pos-cols, 3), minmax(0, var(--sr-cw, 110px)));
   }
   .sr-cards.pos.fluid { width: 100%; grid-template-columns: repeat(var(--pos-cols, 6), minmax(0, 1fr)); }
   .sr-card { text-align: center; flex: 0 1 110px; animation: flipIn .45s ease both; }
