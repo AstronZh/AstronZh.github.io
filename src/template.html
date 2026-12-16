@@ -482,16 +482,6 @@
   }
   footer .f-deco { color: var(--gold); letter-spacing: 6px; margin-bottom: 6px; }
 
-  .back-top {
-    position: fixed; right: 18px; bottom: 18px; z-index: 40;
-    width: 42px; height: 42px; border-radius: 50%;
-    background: var(--accent); color: #f6ecd8; border: none; cursor: pointer;
-    font-size: 18px; font-family: var(--serif);
-    box-shadow: 0 4px 12px rgba(46, 37, 25, .3);
-    opacity: 0; pointer-events: none; transition: opacity .25s;
-  }
-  .back-top.show { opacity: 1; pointer-events: auto; }
-
   /* ---------- 响应式 ---------- */
   @media (max-width: 1020px) {
     .grid { grid-template-columns: repeat(2, 1fr); }
@@ -665,8 +655,6 @@
   <div id="footerLine1">雷诺曼学习笔记 · 内容整理自个人学习笔记</div>
   <div id="footerLine2">牌面：Johann Kaspar Hechtel《Das Spiel der Hofnung》（纽伦堡，1799）· 公共领域 · 原件藏于大英博物馆</div>
 </footer>
-
-<button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
 
 <script>
 const IMAGES = __CARDS_JSON__;
@@ -1311,15 +1299,6 @@ if (window.MutationObserver) {
     }
   }).observe(document.body, { childList: true, subtree: true });
 }
-
-/* ---------- 回到顶部 ---------- */
-var backTop = document.getElementById("backTop");
-window.addEventListener("scroll", function () {
-  backTop.classList.toggle("show", window.scrollY > 600);
-}, { passive: true });
-backTop.addEventListener("click", function () {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
 
 </script>
 </body>
