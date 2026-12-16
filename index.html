@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4eddd" id="themeColor">
 <title>Ewan的神奇Tools</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23f4eddd'/%3E%3Cpath d='M12 3.2 C13.2 8 16 10.8 20.8 12 C16 13.2 13.2 16 12 20.8 C10.8 16 8 13.2 3.2 12 C8 10.8 10.8 8 12 3.2 Z' fill='%238c2f26'/%3E%3C/svg%3E">
 <meta name="description" content="雷诺曼 36 张牌学习笔记：牌面意象、核心词、塔罗对应与牌阵方法，附 1799 年古典原版牌面。">
@@ -37,7 +38,7 @@
     --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.28 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   /* 塔罗主题：星夜靛蓝 + 鎏金，与雷诺曼古籍纸感形成鲜明对比 */
-  body[data-mode="tarot"] {
+  html[data-mode="tarot"] {
     --paper: #12102a;
     --paper-2: #1a1638;
     --card-bg: #1e1a42;
@@ -64,11 +65,14 @@
     --card-ratio: .573;
     --sk-base: #292350; --sk-hi: #423a72;
   }
-  body[data-mode="tarot"] .hero h1,
-  body[data-mode="tarot"] .sec-head h2 { text-shadow: 0 0 28px rgba(201, 163, 255, .35); }
-  body[data-mode="tarot"] .bs-tab.active .bs-icon { text-shadow: 0 0 12px rgba(232, 198, 117, .9); }
+  html[data-mode="tarot"] .hero h1,
+  html[data-mode="tarot"] .sec-head h2 { text-shadow: 0 0 28px rgba(201, 163, 255, .35); }
+  html[data-mode="tarot"] .bs-tab.active .bs-icon { text-shadow: 0 0 12px rgba(232, 198, 117, .9); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html {
+    background-color: var(--paper);
+    scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  }
   body {
     font-family: var(--serif);
     color: var(--ink);
@@ -89,6 +93,16 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
+  }
+  /* iOS：给贴顶导航使用不透明主题色，并覆盖顶部安全区。 */
+  @supports (-webkit-touch-callout: none) {
+    :root { --top-inset: env(safe-area-inset-top, 0px); }
+    .topbar {
+      background: var(--paper);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding-top: var(--top-inset);
+    }
   }
   .topbar-inner {
     max-width: 1160px; margin: 0 auto; padding: 10px 20px;
@@ -114,7 +128,7 @@
     box-shadow: 0 2px 8px var(--btn-shadow);
   }
   .bs-tab .bs-icon { font-size: 13px; opacity: .9; }
-  body[data-mode="tarot"] .bs-tab.active { box-shadow: 0 2px 12px var(--btn-shadow), 0 0 16px rgba(232, 198, 117, .25); }
+  html[data-mode="tarot"] .bs-tab.active { box-shadow: 0 2px 12px var(--btn-shadow), 0 0 16px rgba(232, 198, 117, .25); }
   .topnav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
   .topnav a {
     text-decoration: none; color: var(--ink-soft);
@@ -227,7 +241,7 @@
     text-shadow: 0 0 18px var(--btn-shadow);
     animation: sigilSpin 3.2s linear infinite;
   }
-  body[data-mode="tarot"] .card-back .sigil { animation: sigilSpinGlow 3.2s linear infinite; }
+  html[data-mode="tarot"] .card-back .sigil { animation: sigilSpinGlow 3.2s linear infinite; }
   @keyframes sigilSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
   @keyframes sigilSpinGlow { 0% { transform: rotate(0) scale(1); filter: drop-shadow(0 0 4px var(--btn-shadow)); } 50% { transform: rotate(180deg) scale(1.14); filter: drop-shadow(0 0 14px var(--btn-shadow)); } 100% { transform: rotate(360deg) scale(1); filter: drop-shadow(0 0 4px var(--btn-shadow)); } }
   /* 洗牌蓄力：牌背轻浮 + 光晕呼吸 */
@@ -269,7 +283,7 @@
     max-width: 1160px; margin: 0 auto; padding: 54px 20px 10px;
   }
   /* 锚点跳转时为固定导航栏预留空间，避免标题被盖住 */
-  #draw, #spreads, #cards, #table { scroll-margin-top: calc(var(--nav-h, 62px) + 10px); }
+  #draw, #spreads, #cards, #table { scroll-margin-top: calc(var(--nav-h, 62px) + var(--top-inset, 0px) + 10px); }
   .sec-head { text-align: center; margin-bottom: 28px; }
   .sec-head .sec-kicker { font-size: 12px; letter-spacing: 5px; color: var(--gold); margin-bottom: 8px; }
   .sec-head h2 {
@@ -394,7 +408,7 @@
   }
   .spread .glyph svg { width: 100%; height: 100%; display: block; }
   .spread.clickable:hover .glyph { opacity: 1; transform: scale(1.08); }
-  body[data-mode="tarot"] .spread .glyph { color: var(--accent); filter: drop-shadow(0 0 5px rgba(232,198,117,.25)); }
+  html[data-mode="tarot"] .spread .glyph { color: var(--accent); filter: drop-shadow(0 0 5px rgba(232,198,117,.25)); }
   .spread.clickable { cursor: pointer; }
   .spread.clickable:hover, .spread.clickable:focus-visible {
     border-color: var(--gold); transform: translateY(-3px);
@@ -509,8 +523,8 @@
     .st-text { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
     .st-own { font-size: 10px; letter-spacing: 1.5px; opacity: .75; }
     .st-tools { font-size: 14px; font-weight: 700; letter-spacing: .5px; }
-    body[data-mode="tarot"] .st-mark { box-shadow: 0 0 10px rgba(232, 198, 117, .28); }
-    body[data-mode="tarot"] .st-tools { text-shadow: 0 0 10px rgba(232, 198, 117, .45); }
+    html[data-mode="tarot"] .st-mark { box-shadow: 0 0 10px rgba(232, 198, 117, .28); }
+    html[data-mode="tarot"] .st-tools { text-shadow: 0 0 10px rgba(232, 198, 117, .45); }
     .topnav { width: 100%; margin-left: 0; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .topnav::-webkit-scrollbar { display: none; }
     .topnav a { white-space: nowrap; padding: 4px 10px; font-size: 13px; }
@@ -1209,7 +1223,10 @@ document.getElementById("searchInput").addEventListener("input", function () {
 function applyMode(mode) {
   MODE = mode;
   var cp = COPY[mode];
-  document.body.setAttribute("data-mode", mode);
+  var root = document.documentElement;
+  root.setAttribute("data-mode", mode);
+  var themeColor = getComputedStyle(root).getPropertyValue("--paper").trim();
+  document.getElementById("themeColor").setAttribute("content", themeColor);
   document.title = cp.title;
   var bsL = document.getElementById("bsLenormand");
   var bsT = document.getElementById("bsTarot");
