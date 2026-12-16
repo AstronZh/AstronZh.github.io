@@ -203,6 +203,8 @@
     border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--card-bg);
   }
   .flip-face.back { transform: rotateY(180deg); }
+  /* 牌面图片填满翻转容器，避免按原始尺寸渲染被裁切 */
+  .flip-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
   /* 牌背：几何星纹 + 双线边框，主题色 */
   .card-back {
     position: absolute; inset: 0;
