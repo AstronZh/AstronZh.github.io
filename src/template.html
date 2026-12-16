@@ -19,7 +19,7 @@
     --gold: #a3822e;
     --line: #d8c9a8;
     --shadow: 0 2px 6px rgba(46, 37, 25, .08), 0 8px 24px rgba(46, 37, 25, .07);
-    --serif: Georgia, "Times New Roman", "Songti SC", "SimSun", "NSimSun", serif;
+    --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "SimSun", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
     --topbar-bg: rgba(244, 237, 221, .92);
     --draw-bg-a: #fbf6ea; --draw-bg-b: #f6efdc;
     --draw-result-a: #fbf6ea; --draw-result-b: #f6efdc;
@@ -63,14 +63,17 @@
   body[data-mode="tarot"] .sec-head h2 { text-shadow: 0 0 28px rgba(201, 163, 255, .35); }
   body[data-mode="tarot"] .bs-tab.active .bs-icon { text-shadow: 0 0 12px rgba(232, 198, 117, .9); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     font-family: var(--serif);
     color: var(--ink);
     background-color: var(--paper);
     background-image: var(--noise);
     line-height: 1.75;
-    -webkit-font-smoothing: antialiased;
+  }
+  /* iOS/macOS 上宋体用默认抗锯齿，antialiased 会把衬线笔画压到几乎消失 */
+  @supports (-webkit-touch-callout: none) {
+    body { -webkit-font-smoothing: auto; }
   }
   a { color: var(--accent); }
 
