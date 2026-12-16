@@ -21,6 +21,7 @@
     --shadow: 0 2px 6px rgba(46, 37, 25, .08), 0 8px 24px rgba(46, 37, 25, .07);
     --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "SimSun", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
     --card-ratio: .767;
+    --sk-base: #e7dec7; --sk-hi: #f8f2e5;
     --topbar-bg: rgba(244, 237, 221, .92);
     --draw-bg-a: #fbf6ea; --draw-bg-b: #f6efdc;
     --draw-result-a: #fbf6ea; --draw-result-b: #f6efdc;
@@ -60,6 +61,7 @@
     --footer-bg: rgba(26, 22, 56, .5);
     --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Ccircle cx='20' cy='30' r='1' fill='%23e8c675' opacity='0.35'/%3E%3Ccircle cx='150' cy='60' r='0.8' fill='%23c9a3ff' opacity='0.4'/%3E%3Ccircle cx='90' cy='140' r='1' fill='%23e8c675' opacity='0.3'/%3E%3Ccircle cx='200' cy='190' r='0.7' fill='%23ffffff' opacity='0.35'/%3E%3Ccircle cx='50' cy='200' r='0.6' fill='%23c9a3ff' opacity='0.4'/%3E%3Ccircle cx='180' cy='120' r='0.6' fill='%23ffffff' opacity='0.3'/%3E%3C/svg%3E");
     --card-ratio: .573;
+    --sk-base: #292350; --sk-hi: #423a72;
   }
   body[data-mode="tarot"] .hero h1,
   body[data-mode="tarot"] .sec-head h2 { text-shadow: 0 0 28px rgba(201, 163, 255, .35); }
@@ -173,6 +175,15 @@
   }
   .draw-result.show { display: flex; gap: 22px; align-items: center; justify-content: center; text-align: left; flex-wrap: wrap; }
   @keyframes reveal { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 图片骨架：仅未加载完成的牌面显示 shimmer，解码后移除 ---------- */
+  @keyframes imgShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  img.sk-img {
+    background-color: var(--sk-base) !important;
+    background-image: linear-gradient(100deg, transparent 20%, var(--sk-hi) 50%, transparent 80%) !important;
+    background-size: 200% 100% !important;
+    animation: imgShimmer 1.3s ease-in-out infinite;
+  }
 
   /* ---------- 抽牌仪式：洗牌蓄力 → 翻牌揭晓 ---------- */
   .ritual {
@@ -1096,6 +1107,36 @@ applyMode(MODE);
 if (location.hash) {
   var anchor = document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (anchor) anchor.scrollIntoView();
+}
+
+/* ---------- 图片骨架：牌面未解码完成显示 shimmer，加载完移除（只作用于未加载的图） ---------- */
+function wireSkeleton(img) {
+  if (!img || img.dataset.skWired) return;
+  img.dataset.skWired = "1";
+  if (img.complete && img.naturalWidth > 0) return; // 已加载，无需骨架
+  img.classList.add("sk-img");
+  var clear = function () { img.classList.remove("sk-img"); };
+  img.addEventListener("load", clear, { once: true });
+  img.addEventListener("error", clear, { once: true });
+}
+function wireSkeletons(root) {
+  var imgs = (root || document).querySelectorAll("img");
+  for (var i = 0; i < imgs.length; i++) wireSkeleton(imgs[i]);
+}
+wireSkeletons(document);
+// 动态插入的图片（搜索重渲染 / 抽牌结果）自动挂骨架
+if (window.MutationObserver) {
+  new MutationObserver(function (muts) {
+    for (var m = 0; m < muts.length; m++) {
+      var nodes = muts[m].addedNodes;
+      for (var n = 0; n < nodes.length; n++) {
+        var el = nodes[n];
+        if (el.nodeType !== 1) continue;
+        if (el.tagName === "IMG") wireSkeleton(el);
+        else wireSkeletons(el);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 }
 
 /* ---------- 回到顶部 ---------- */
