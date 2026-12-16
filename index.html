@@ -61,7 +61,7 @@
   }
   body[data-mode="tarot"] .hero h1,
   body[data-mode="tarot"] .sec-head h2 { text-shadow: 0 0 28px rgba(201, 163, 255, .35); }
-  body[data-mode="tarot"] .brand .suit { text-shadow: 0 0 12px rgba(232, 198, 117, .8); }
+  body[data-mode="tarot"] .bs-tab.active .bs-icon { text-shadow: 0 0 12px rgba(232, 198, 117, .9); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -86,20 +86,27 @@
     max-width: 1160px; margin: 0 auto; padding: 10px 20px;
     display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   }
-  .brand {
-    font-family: var(--serif); cursor: pointer;
-    font-weight: bold; font-size: 17px; letter-spacing: 1px;
-    display: inline-flex; align-items: center; gap: 8px;
-    color: var(--ink); background: none; border: none; padding: 4px 10px 4px 4px;
-    border-radius: 999px; transition: background .2s;
+  /* 版本切换：胶囊分段控件 */
+  .brand-switch {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px; border-radius: 999px;
+    background: var(--chip-bg); border: 1px solid var(--chip-line);
   }
-  .brand:hover { background: var(--chip-bg); }
-  .brand .suit { color: var(--accent); font-size: 15px; }
-  .brand .switch-hint {
-    font-size: 11px; font-weight: normal; letter-spacing: 1px;
-    color: var(--accent); border: 1px solid var(--chip-line);
-    border-radius: 999px; padding: 1px 9px; margin-left: 2px;
+  .bs-tab {
+    font-family: var(--serif); font-size: 13px; letter-spacing: .6px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border: none; border-radius: 999px;
+    background: transparent; color: var(--ink-soft); cursor: pointer;
+    transition: background .25s, color .25s, box-shadow .25s;
+    white-space: nowrap; line-height: 1.2;
   }
+  .bs-tab:hover { color: var(--accent); }
+  .bs-tab.active {
+    background: var(--accent); color: var(--btn-text); font-weight: bold;
+    box-shadow: 0 2px 8px var(--btn-shadow);
+  }
+  .bs-tab .bs-icon { font-size: 13px; opacity: .9; }
+  body[data-mode="tarot"] .bs-tab.active { box-shadow: 0 2px 12px var(--btn-shadow), 0 0 16px rgba(232, 198, 117, .25); }
   .topnav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
   .topnav a {
     text-decoration: none; color: var(--ink-soft);
@@ -410,7 +417,10 @@
 
 <nav class="topbar">
   <div class="topbar-inner">
-    <button class="brand" id="switchBrand" type="button" title="切换到塔罗版本"><span class="suit" id="brandSuit">✦</span><span id="brandName">雷诺曼学习笔记</span><span class="switch-hint" id="brandHint">⇄ 塔罗</span></button>
+    <div class="brand-switch" id="brandSwitch" role="group" aria-label="切换牌卡版本">
+      <button class="bs-tab active" id="bsLenormand" type="button" data-mode="lenormand" aria-pressed="true"><span class="bs-icon">✦</span>Lenormand</button>
+      <button class="bs-tab" id="bsTarot" type="button" data-mode="tarot" aria-pressed="false"><span class="bs-icon">✧</span>Tarot</button>
+    </div>
     <div class="topnav">
       <a href="#draw" id="navDraw">随机抽牌</a>
       <a href="#spreads" id="navSpreads">牌阵抽牌</a>
@@ -854,10 +864,13 @@ function applyMode(mode) {
   var cp = COPY[mode];
   document.body.setAttribute("data-mode", mode);
   document.title = cp.title;
-  setText("brandName", cp.brand);
-  setText("brandHint", cp.brandHint);
-  setText("brandSuit", cp.brandSuit);
-  document.getElementById("switchBrand").title = cp.brandTitle;
+  var bsL = document.getElementById("bsLenormand");
+  var bsT = document.getElementById("bsTarot");
+  var isL = mode === "lenormand";
+  bsL.classList.toggle("active", isL);
+  bsT.classList.toggle("active", !isL);
+  bsL.setAttribute("aria-pressed", String(isL));
+  bsT.setAttribute("aria-pressed", String(!isL));
   setText("heroEyebrow", cp.eyebrow);
   setText("heroTitle", cp.title);
   setText("heroSub", cp.sub);
@@ -885,8 +898,11 @@ function applyMode(mode) {
   renderSpreads();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
-document.getElementById("switchBrand").addEventListener("click", function () {
-  applyMode(MODE === "tarot" ? "lenormand" : "tarot");
+["bsLenormand", "bsTarot"].forEach(function (id) {
+  document.getElementById(id).addEventListener("click", function () {
+    var m = this.getAttribute("data-mode");
+    if (m !== MODE) applyMode(m);
+  });
 });
 
 /* ---------- 首次加载：渲染默认模式（此前缺失，导致首屏空白） ---------- */
