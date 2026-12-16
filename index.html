@@ -21,6 +21,7 @@
     --shadow: 0 2px 6px rgba(46, 37, 25, .08), 0 8px 24px rgba(46, 37, 25, .07);
     --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "SimSun", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
     --card-ratio: .767;
+    --nav-h: 62px;
     --sk-base: #e7dec7; --sk-hi: #f8f2e5;
     --topbar-bg: rgba(244, 237, 221, .92);
     --draw-bg-a: #fbf6ea; --draw-bg-b: #f6efdc;
@@ -121,6 +122,7 @@
     transition: all .2s;
   }
   .topnav a:hover { background: var(--chip-bg); color: var(--accent); }
+  .site-title { display: none; }
 
   /* ---------- 首屏 ---------- */
   .hero {
@@ -266,6 +268,8 @@
   section.block {
     max-width: 1160px; margin: 0 auto; padding: 54px 20px 10px;
   }
+  /* 锚点跳转时为固定导航栏预留空间，避免标题被盖住 */
+  #draw, #spreads, #cards, #table { scroll-margin-top: calc(var(--nav-h, 62px) + 10px); }
   .sec-head { text-align: center; margin-bottom: 28px; }
   .sec-head .sec-kicker { font-size: 12px; letter-spacing: 5px; color: var(--gold); margin-bottom: 8px; }
   .sec-head h2 {
@@ -383,7 +387,14 @@
   }
   .spread h3 { font-size: 17px; font-weight: normal; letter-spacing: 2px; margin-bottom: 8px; color: var(--accent); }
   .spread p { font-size: 13.5px; color: var(--ink-soft); }
-  .spread .glyph { float: right; font-size: 20px; color: var(--gold); opacity: .8; line-height: 1; }
+  .spread .glyph {
+    float: right; width: 52px; height: 52px; margin: -6px -3px 0 10px;
+    color: var(--accent); opacity: 1; line-height: 0;
+    transition: color .25s, transform .2s;
+  }
+  .spread .glyph svg { width: 100%; height: 100%; display: block; }
+  .spread.clickable:hover .glyph { opacity: 1; transform: scale(1.08); }
+  body[data-mode="tarot"] .spread .glyph { color: var(--accent); filter: drop-shadow(0 0 5px rgba(232,198,117,.25)); }
   .spread.clickable { cursor: pointer; }
   .spread.clickable:hover, .spread.clickable:focus-visible {
     border-color: var(--gold); transform: translateY(-3px);
@@ -473,6 +484,7 @@
     .spreads { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 640px) {
+    body { --nav-h: 102px; }
     .hero { padding-top: 40px; }
     .hero .stats { gap: 22px; }
     .grid { grid-template-columns: 1fr; gap: 16px; }
@@ -482,6 +494,23 @@
     .card .c-name { font-size: 18px; }
     .spreads { grid-template-columns: 1fr; }
     .topbar-inner { padding: 8px 14px; }
+    .site-title {
+      display: inline-flex; align-items: center; gap: 7px; margin-left: auto;
+      white-space: nowrap; color: var(--accent);
+      transition: color .25s;
+    }
+    .st-mark {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; flex: none;
+      border-radius: 8px; background: var(--chip-bg);
+      border: 1px solid var(--chip-line);
+    }
+    .st-mark svg { width: 15px; height: 15px; fill: var(--accent); }
+    .st-text { display: inline-flex; flex-direction: column; line-height: 1.05; }
+    .st-own { font-size: 10px; letter-spacing: 1.5px; opacity: .75; }
+    .st-tools { font-size: 14px; font-weight: 700; letter-spacing: .5px; }
+    body[data-mode="tarot"] .st-mark { box-shadow: 0 0 10px rgba(232, 198, 117, .28); }
+    body[data-mode="tarot"] .st-tools { text-shadow: 0 0 10px rgba(232, 198, 117, .45); }
     .topnav { width: 100%; margin-left: 0; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .topnav::-webkit-scrollbar { display: none; }
     .topnav a { white-space: nowrap; padding: 4px 10px; font-size: 13px; }
@@ -524,6 +553,12 @@
     <div class="brand-switch" id="brandSwitch" role="group" aria-label="切换牌卡版本">
       <button class="bs-tab active" id="bsLenormand" type="button" data-mode="lenormand" aria-pressed="true"><span class="bs-icon">✦</span>Lenormand</button>
       <button class="bs-tab" id="bsTarot" type="button" data-mode="tarot" aria-pressed="false"><span class="bs-icon">✧</span>Tarot</button>
+    </div>
+    <div class="site-title" aria-label="Ewan's Tools">
+      <span class="st-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3.2 C13.2 8 16 10.8 20.8 12 C16 13.2 13.2 16 12 20.8 C10.8 16 8 13.2 3.2 12 C8 10.8 10.8 8 12 3.2 Z"/></svg>
+      </span>
+      <span class="st-text"><span class="st-own">Ewan's</span><span class="st-tools">Tools</span></span>
     </div>
     <div class="topnav">
       <a href="#draw" id="navDraw">随机抽牌</a>
@@ -883,12 +918,131 @@ function renderTable() {
 }
 
 /* ---------- 渲染牌阵 ---------- */
+/* 意象徽记：细线圆环里放象征图形（星、月、罗盘、玫瑰窗、岔路…），不描画具体牌位 */
+function gStar(x, y, r, fill, op) {
+  var k = Math.round(r * 32) / 100;
+  return '<path d="M' + x + ' ' + (y - r) +
+    ' Q' + (x + k) + ' ' + (y - k) + ' ' + (x + r) + ' ' + y +
+    ' Q' + (x + k) + ' ' + (y + k) + ' ' + x + ' ' + (y + r) +
+    ' Q' + (x - k) + ' ' + (y + k) + ' ' + (x - r) + ' ' + y +
+    ' Q' + (x - k) + ' ' + (y - k) + ' ' + x + ' ' + (y - r) +
+    'Z" fill="' + fill + '" opacity="' + op + '"/>';
+}
+function gPetals(n, r0, r1, w) {
+  var out = '', i, a, mid = ((r0 + r1) / 2).toFixed(1);
+  for (i = 0; i < n; i++) {
+    a = i * 360 / n - 90;
+    out += '<path d="M0 -' + r0 + ' Q' + w + ' -' + mid + ' 0 -' + r1 +
+      ' Q-' + w + ' -' + mid + ' 0 -' + r0 +
+      'Z" transform="translate(24 24) rotate(' + a + ')" stroke="currentColor" stroke-width="1" opacity=".72"/>';
+  }
+  return out;
+}
+function gRays(n, r0, r1) {
+  var out = '', i, a, c, s, x1, y1, x2, y2;
+  for (i = 0; i < n; i++) {
+    a = (i * 360 / n - 90) * Math.PI / 180;
+    c = Math.cos(a); s = Math.sin(a);
+    x1 = (24 + c * r0).toFixed(1); y1 = (24 + s * r0).toFixed(1);
+    x2 = (24 + c * r1).toFixed(1); y2 = (24 + s * r1).toFixed(1);
+    out += '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" stroke="currentColor" stroke-width="1" opacity=".7"/>';
+  }
+  return out;
+}
+function glyphFrame(inner) {
+  return '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1" opacity=".3"/>' +
+    '<circle cx="24" cy="24" r="17.6" stroke="var(--gold)" stroke-width=".7" opacity=".32"/>' +
+    gStar(24, 3, 2.6, 'var(--gold)', .9) +
+    '<circle cx="3" cy="24" r=".9" fill="currentColor" opacity=".45"/>' +
+    '<circle cx="45" cy="24" r=".9" fill="currentColor" opacity=".45"/>' +
+    '<circle cx="24" cy="45" r=".9" fill="currentColor" opacity=".45"/>' +
+    inner + '</svg>';
+}
+var GLYPH_ART = {
+  '两张牌':
+    '<circle cx="19.5" cy="24" r="8.5" stroke="currentColor" stroke-width="1.3"/>' +
+    '<circle cx="28.5" cy="24" r="8.5" stroke="var(--gold)" stroke-width="1.3"/>' +
+    gStar(24, 24, 2.6, 'var(--gold)', .95),
+  '三张牌':
+    '<path d="M12 31 Q24 12 36 31" stroke="currentColor" stroke-width="1.1" opacity=".65"/>' +
+    gStar(14.5, 28, 2.2, 'currentColor', .7) +
+    gStar(24, 21.5, 3.6, 'var(--gold)', 1) +
+    gStar(33.5, 28, 2.2, 'currentColor', .7),
+  '五张牌':
+    '<circle cx="24" cy="24" r="10" stroke="var(--gold)" stroke-width=".9" opacity=".6"/>' +
+    gRays(4, 11.5, 16) +
+    gStar(24, 24, 8, 'currentColor', .85) +
+    gStar(24, 24, 3, 'var(--gold)', 1),
+  '九宫格':
+    gPetals(8, 3.5, 15, 4.3) +
+    '<circle cx="24" cy="24" r="2.4" fill="var(--gold)"/>',
+  '大蓝图':
+    '<circle cx="24" cy="24" r="12.8" stroke="currentColor" stroke-width="1.1" opacity=".8"/>' +
+    '<ellipse cx="24" cy="24" rx="5.8" ry="12.8" stroke="currentColor" stroke-width=".8" opacity=".5"/>' +
+    '<path d="M11.2 24h25.6M13.5 17.6 Q24 21.5 34.5 17.6M13.5 30.4 Q24 26.5 34.5 30.4" stroke="currentColor" stroke-width=".8" opacity=".5"/>' +
+    gStar(24, 24, 2.6, 'var(--gold)', 1) +
+    gStar(33.5, 13.5, 1.9, 'var(--gold)', .9) +
+    gStar(14.5, 32.5, 1.6, 'var(--gold)', .8),
+  '线性牌阵':
+    '<path d="M11 32 Q18 28 24 25.5 T36.5 15" stroke="currentColor" stroke-width="1.1" opacity=".7"/>' +
+    '<path d="M32.5 15.5l4.3-1.2-1.1 4.3" stroke="var(--gold)" stroke-width="1.1"/>' +
+    gStar(13, 31, 1.9, 'currentColor', .6) +
+    gStar(20, 28, 2.5, 'var(--gold)', .8) +
+    gStar(28, 22.5, 3, 'var(--gold)', .95),
+  '练习建议':
+    '<path d="M13 35l1.8-6.2L30.5 13.6l3.9 3.9L19.2 33.2 13 35z" stroke="currentColor" stroke-width="1.1"/>' +
+    '<path d="M28 16.1l3.9 3.9M31 13l3.9 3.9" stroke="var(--gold)" stroke-width=".9"/>' +
+    '<path d="M11 39h26" stroke="currentColor" stroke-width="1" opacity=".4"/>' +
+    gStar(35, 34, 2.3, 'var(--gold)', .85),
+  '单张指引':
+    '<circle cx="24" cy="24" r="13.5" stroke="var(--gold)" stroke-width=".8" opacity=".5"/>' +
+    gStar(24, 24, 10, 'currentColor', .9) +
+    gStar(24, 24, 3.8, 'var(--gold)', 1),
+  '三张牌阵':
+    '<path d="M10 33 Q24 38 38 33" stroke="var(--gold)" stroke-width=".8" opacity=".55"/>' +
+    '<circle cx="14.5" cy="23" r="5.5" stroke="currentColor" stroke-width="1.1"/>' +
+    '<circle cx="24" cy="23" r="5.5" stroke="currentColor" stroke-width="1.1"/>' +
+    '<path d="M24 17.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" opacity=".8"/>' +
+    '<circle cx="33.5" cy="23" r="5.5" fill="var(--gold)" opacity=".9"/>',
+  '圣三角':
+    '<path d="M24 12 L37 34 L11 34 Z" stroke="currentColor" stroke-width="1.2"/>' +
+    '<path d="M16.5 26 Q24 19 31.5 26 Q24 33 16.5 26Z" stroke="var(--gold)" stroke-width="1.1"/>' +
+    '<circle cx="24" cy="26" r="2.5" fill="var(--gold)"/>' +
+    gStar(24, 12, 2, 'var(--gold)', .9),
+  '四元素':
+    '<circle cx="24" cy="24" r="3.2" stroke="currentColor" stroke-width="1"/>' +
+    '<path d="M24 11l4 7h-8z" stroke="var(--gold)" stroke-width="1.1"/>' +
+    '<path d="M20 30h8l-4 7z" stroke="var(--gold)" stroke-width="1.1"/>' +
+    '<path d="M10 20h7M10 24h7M10 28h7" stroke="currentColor" stroke-width="1" opacity=".85"/>' +
+    '<path d="M34 20l4 4-4 4-4-4z" stroke="currentColor" stroke-width="1"/>',
+  'tarot/九宫格':
+    '<circle cx="24" cy="24" r="12" stroke="currentColor" stroke-width="1" opacity=".7"/>' +
+    '<circle cx="24" cy="24" r="8" stroke="var(--gold)" stroke-width=".8" opacity=".65"/>' +
+    gRays(8, 8.5, 15) +
+    gStar(24, 24, 3, 'var(--gold)', 1),
+  '二择一':
+    '<path d="M24 37V26M24 26 Q18 22 13 15M24 26 Q30 22 35 15" stroke="currentColor" stroke-width="1.2"/>' +
+    gStar(13, 13, 3, 'var(--gold)', .95) +
+    gStar(35, 13, 3, 'currentColor', .85) +
+    '<circle cx="24" cy="37" r="2" fill="currentColor" opacity=".7"/>',
+  '五张十字':
+    '<path d="M24 10v28M10 24h28" stroke="currentColor" stroke-width=".9" opacity=".45"/>' +
+    gPetals(4, 4.5, 13, 3.8) +
+    '<circle cx="24" cy="24" r="3.6" stroke="var(--gold)" stroke-width="1.1"/>' +
+    gStar(24, 24, 2.1, 'var(--gold)', 1)
+};
+function glyphSVG(s) {
+  return glyphFrame(GLYPH_ART[MODE + "/" + s.name] || GLYPH_ART[s.name] ||
+    gStar(24, 24, 9, 'currentColor', .85));
+}
+
 function renderSpreads() {
   document.getElementById("spreadList").innerHTML = activeSpreads().map(function (s, i) {
     var click = s.count > 0;
     return '<div class="spread ' + (click ? "clickable" : "static") + '"' +
       (click ? ' data-i="' + i + '" role="button" tabindex="0" aria-label="用' + s.name + '牌阵抽牌"' : "") +
-      '><span class="glyph" aria-hidden="true">' + s.g + '</span><h3>' + s.name + "</h3><p>" + s.desc + "</p>" +
+      '><span class="glyph" aria-hidden="true">' + glyphSVG(s) + '</span><h3>' + s.name + "</h3><p>" + s.desc + "</p>" +
       (click ? '<span class="draw-hint">点击抽牌 ↻</span>' : "") +
       "</div>";
   }).join("");
