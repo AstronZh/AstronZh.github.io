@@ -889,6 +889,13 @@ document.getElementById("switchBrand").addEventListener("click", function () {
   applyMode(MODE === "tarot" ? "lenormand" : "tarot");
 });
 
+/* ---------- 首次加载：渲染默认模式（此前缺失，导致首屏空白） ---------- */
+applyMode(MODE);
+if (location.hash) {
+  var anchor = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (anchor) anchor.scrollIntoView();
+}
+
 /* ---------- 回到顶部 ---------- */
 var backTop = document.getElementById("backTop");
 window.addEventListener("scroll", function () {
