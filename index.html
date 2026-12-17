@@ -162,6 +162,7 @@
   .hero .stats { display: flex; justify-content: center; gap: 36px; margin-top: 26px; flex-wrap: wrap; }
   .hero .stat b { display: block; font-size: 26px; color: var(--accent); font-weight: normal; }
   .hero .stat span { font-size: 12.5px; color: var(--ink-faint); letter-spacing: 2px; }
+  html[data-mode="lenormand"] .hero .stats .stat:nth-child(2) { display: none; }
 
   /* ---------- 抽牌 ---------- */
   .draw-wrap {
@@ -630,7 +631,7 @@
   </div>
   <div class="toolbar">
     <div class="search-box">
-      <input type="search" id="searchInput" placeholder="搜索牌名、核心词或塔罗对应，如「消息」「房子」「圣杯」…" aria-label="搜索牌">
+      <input type="search" id="searchInput" placeholder="搜索核心词、牌名、数字或与塔罗对应" aria-label="搜索牌">
     </div>
     <div class="count" id="count"></div>
   </div>
@@ -843,7 +844,7 @@ var COPY = {
     drawTitle: "随机抽一张牌", drawTip: "不看牌义先猜意思，再对照下方笔记 —— 记忆牌义最快的方式",
     spKicker: "SPREADS & PRACTICE", spTitle: "牌阵与学习方法", spSub: "从两张牌开始，像造句一样读牌 · 点击任意牌阵即可真实抽牌",
     cdKicker: "THE 36 CARDS", cdTitle: "36 张牌图鉴", cdSub: "意象来源 · 核心词 · 塔罗参照 · 注意事项",
-    searchPh: "搜索牌名、核心词或塔罗对应，如「消息」「房子」「圣杯」…",
+    searchPh: "搜索核心词、牌名、数字或与塔罗对应",
     tbTitle: "雷诺曼与塔罗对应总表", tbSub: "塔罗参照为一对多，仅供学习参考",
     tbHead: ["编号", "雷诺曼", "塔罗参照（一对多）", "核心词"],
     tbNote: "※ 对应关系按「功能相似、意象相近」整理，非官方标准；解牌时请以邻牌组合为准。",
@@ -860,7 +861,7 @@ var COPY = {
     drawTitle: "随机抽一张牌", drawTip: "抽到后先看牌面意象，再对照下方正位/逆位笔记",
     spKicker: "SPREADS & PRACTICE", spTitle: "牌阵抽牌", spSub: "点击任意牌阵即可真实抽牌 · 只看牌面，不给解释",
     cdKicker: "THE 78 CARDS", cdTitle: "78 张牌图鉴", cdSub: "正位 · 逆位 · 核心词 · 牌组",
-    searchPh: "搜索牌名、正位/逆位关键词，如「愚人」「权杖」「新的开始」…",
+    searchPh: "搜索核心词、牌名、正位或逆位",
     tbTitle: "78 张塔罗牌速查表", tbSub: "按大阿卡纳 → 权杖 → 圣杯 → 宝剑 → 星币排列",
     tbHead: ["编号", "塔罗牌", "牌组", "核心词 / 正位"],
     tbNote: "※ 小阿卡纳按 A→10→侍从→骑士→王后→国王 排列；核心词取正位含义前几项。",
@@ -1223,9 +1224,12 @@ document.getElementById("searchInput").addEventListener("input", function () {
   var q = this.value.trim().toLowerCase();
   var all = activeCards();
   if (!q) { renderGrid(all); return; }
+  var numQ = MODE === "lenormand" && /^\d+$/.test(q) ? Number(q) : null;
   var list = all.filter(function (c) {
-    var hay = [c.name, c.en, c.suit, c.group, c.normal, c.reversed, c.tarot, c.origin, c.note]
-      .concat(c.kw || []).join(" ").toLowerCase();
+    if (numQ !== null) return Number(c.n) === numQ;
+    var fields = [c.name, c.en, c.suit, c.group, c.normal, c.reversed, c.tarot, c.origin, c.note];
+    if (MODE === "lenormand") fields.push(String(c.n));
+    var hay = fields.concat(c.kw || []).join(" ").toLowerCase();
     return hay.indexOf(q) !== -1;
   });
   renderGrid(list);
