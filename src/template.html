@@ -221,6 +221,7 @@
   .flip-face.back { transform: rotateY(180deg); }
   /* 牌面图片填满翻转容器，避免按原始尺寸渲染被裁切 */
   .flip-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .flip-face img.is-reversed { transform: rotate(180deg); }
   /* 牌背：几何星纹 + 双线边框，主题色 */
   .card-back {
     position: absolute; inset: 0;
@@ -275,6 +276,13 @@
   .draw-result .dr-info { max-width: 420px; }
   .draw-result .dr-name { font-size: 21px; letter-spacing: 2px; }
   .draw-result .dr-name em { font-style: normal; color: var(--gold); font-size: 14px; margin-left: 8px; }
+  .draw-position {
+    display: inline-block; vertical-align: middle; white-space: nowrap;
+    color: var(--accent); background: var(--chip-bg); border: 1px solid var(--chip-line);
+    border-radius: 999px; padding: 1px 8px; font-size: 12px; letter-spacing: 1px; font-weight: 600;
+  }
+  .draw-position.is-reversed { color: var(--gold); border-color: var(--gold); }
+  .dr-name .draw-position { margin-left: 8px; }
   .draw-result .dr-kw { color: var(--accent); font-size: 14.5px; margin: 4px 0 6px; }
   .draw-result .dr-note { font-size: 13.5px; color: var(--ink-soft); }
 
@@ -470,6 +478,7 @@
   .sr-card .sr-label { margin-top: 6px; font-size: 12px; color: var(--ink-soft); line-height: 1.4; opacity: 0; transition: opacity .4s; }
   .sr-card .sr-label.show { opacity: 1; }
   .sr-card .sr-label .n { color: var(--accent); margin-right: 3px; }
+  .sr-card .sr-label .draw-position { display: table; margin: 4px auto 0; padding: 1px 4px; font-size: 10px; }
   .sr-cards.grid6 .sr-card .sr-label { font-size: 10.5px; }
   .sr-empty-tip { text-align: center; color: var(--ink-faint); font-size: 13px; padding: 6px 0 0; }
 
@@ -1064,19 +1073,36 @@ function shuffleDraw(count) {
   return pool.slice(0, count);
 }
 
+/* 塔罗从完整牌组抽出牌后，再独立决定这张牌的方向；雷诺曼没有方向。 */
+function drawOrientation() {
+  return MODE === "tarot" ? (Math.random() < 0.5 ? "upright" : "reversed") : null;
+}
+function orientationLabel(orientation) {
+  return orientation === "reversed" ? "逆位" : "正位";
+}
+function orientationHTML(orientation) {
+  if (!orientation) return "";
+  return '<span class="draw-position' + (orientation === "reversed" ? ' is-reversed' : '') + '">' +
+    orientationLabel(orientation) + '</span>';
+}
+
 /* 牌背 HTML：洗牌阶段显示，翻转后露出牌面 */
 function cardBackHTML() {
   return '<div class="flip-face back"><div class="card-back"><span class="sigil">✦</span></div></div>';
 }
-function frontHTML(c) {
-  return '<div class="flip-face front"><img src="' + imgOf(c) + '" alt="' + c.name + '" loading="lazy"></div>';
+function frontHTML(c, orientation) {
+  var imageClass = orientation === "reversed" ? ' class="is-reversed"' : '';
+  var alt = c.name + (orientation ? " · " + orientationLabel(orientation) : "");
+  return '<div class="flip-face front"><img' + imageClass + ' src="' + imgOf(c) + '" alt="' + alt + '" loading="lazy"></div>';
 }
 
 var spreadToken = 0;
 function runSpread(s) {
   currentSpread = s;
   var token = ++spreadToken;
+  var isTarot = MODE === "tarot";
   var cards = shuffleDraw(s.count);
+  var orientations = cards.map(drawOrientation);
   setText("srTitle", s.name + " · 抽牌结果");
   setText("srSub", "洗牌蓄力中 · 静心等待牌面揭晓…");
   srCards.className = "sr-cards " + s.layout;
@@ -1092,8 +1118,8 @@ function runSpread(s) {
     return '<div class="sr-card" style="' + style + '">' +
       posTag +
       '<div class="flip-stage shuffling"><div class="aura"></div>' +
-      '<div class="flip-card">' + frontHTML(c) + cardBackHTML() + "</div></div>" +
-      '<div class="sr-label"><span class="n">' + c.n + "</span>" + c.name + "</div>" +
+      '<div class="flip-card">' + frontHTML(c, orientations[i]) + cardBackHTML() + "</div></div>" +
+      '<div class="sr-label"><span class="n">' + c.n + "</span>" + c.name + orientationHTML(orientations[i]) + "</div>" +
       "</div>";
   }).join("");
   srBox.classList.remove("show");
@@ -1102,7 +1128,7 @@ function runSpread(s) {
   // 阶段二：3 秒蓄力后，逐张翻牌
   setTimeout(function () {
     if (token !== spreadToken) return;
-    setText("srSub", "共 " + s.count + " 张 · 不重复抽取 · 只看牌面，不给解释");
+    setText("srSub", "共 " + s.count + " 张 · 不重复抽取" + (isTarot ? " · 含正逆位" : "") + " · 只看牌面，不给解释");
     var stages = srCards.querySelectorAll(".flip-stage");
     var cards2 = srCards.querySelectorAll(".sr-card");
     for (var i = 0; i < stages.length; i++) {
@@ -1145,11 +1171,13 @@ var drawBtn = document.getElementById("drawBtn");
 drawBtn.addEventListener("click", function () {
   var btn = this;
   if (btn.disabled) return;
+  var isTarot = MODE === "tarot";
   var all = activeCards();
   var i;
   do { i = Math.floor(Math.random() * all.length); } while (i === lastDraw && all.length > 1);
   lastDraw = i;
   var c = all[i];
+  var orientation = drawOrientation();
   var token = ++spreadToken;
   var box = document.getElementById("drawResult");
   btn.disabled = true;
@@ -1158,7 +1186,7 @@ drawBtn.addEventListener("click", function () {
   box.innerHTML =
     '<div class="ritual">' +
       '<div class="ritual-stage shuffling"><div class="aura"></div>' +
-        '<div class="flip-card">' + frontHTML(c) + cardBackHTML() + "</div>" +
+        '<div class="flip-card">' + frontHTML(c, orientation) + cardBackHTML() + "</div>" +
       "</div>" +
       '<div class="ritual-tip">牌卡正在回应你<span class="dots"></span></div>' +
     "</div>";
@@ -1174,17 +1202,13 @@ drawBtn.addEventListener("click", function () {
     if (flip) flip.classList.add("revealed");
     var tip = box.querySelector(".ritual-tip");
     if (tip) tip.textContent = "✦ 你抽到的牌 ✦";
-    var kw = MODE === "tarot"
-      ? "牌组：" + c.suit + " · 核心词：" + (c.kw || []).join("、")
-      : "核心词：" + c.kw.join("、");
-    var note = MODE === "tarot"
-      ? "正位：" + c.normal + " ｜ 逆位：" + c.reversed
-      : c.note;
+    var kw = isTarot ? "牌组：" + c.suit : "核心词：" + c.kw.join("、");
+    var note = isTarot ? (orientation === "reversed" ? c.reversed : c.normal) : c.note;
     var info = document.createElement("div");
     info.className = "dr-info";
     info.style.cssText = "opacity:0;transition:opacity .5s;margin-top:14px";
     info.innerHTML =
-      '<div class="dr-name">No.' + c.n + " " + c.name + "<em>" + c.en + "</em></div>" +
+      '<div class="dr-name">No.' + c.n + " " + c.name + orientationHTML(orientation) + "<em>" + c.en + "</em></div>" +
       '<div class="dr-kw">' + kw + "</div>" +
       '<div class="dr-note">' + note + "</div>";
     box.querySelector(".ritual").appendChild(info);
