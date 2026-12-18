@@ -599,19 +599,14 @@
     text-shadow: 0 0 8px var(--btn-shadow);
   }
   .combo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-  /* 每组释义做成一张牌：牌面渐变底 + 细双框内嵌，去掉竖色条 */
+  /* 每组释义：单层圆角矩形卡片 */
   .combo-item {
     position: relative;
-    background: linear-gradient(155deg, var(--draw-bg-a), var(--draw-bg-b) 55%, var(--draw-bg-a));
-    border: 1px solid var(--chip-line); border-radius: 10px;
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px;
     padding: 14px 15px 15px; font-size: 13px; line-height: 1.75; color: var(--ink-soft);
-    box-shadow: inset 0 0 0 3px var(--draw-bg-a), inset 0 0 0 4px var(--chip-line);
     transition: transform .2s ease, box-shadow .2s ease;
   }
-  .combo-item:hover {
-    transform: translateY(-3px);
-    box-shadow: inset 0 0 0 3px var(--draw-bg-a), inset 0 0 0 4px var(--chip-line), var(--shadow), 0 0 18px var(--btn-shadow);
-  }
+  .combo-item:hover { transform: translateY(-3px); box-shadow: var(--shadow), 0 0 18px var(--btn-shadow); }
   .combo-item .combo-pair {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     margin-bottom: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--chip-line);
