@@ -39,21 +39,25 @@ def main():
     with open(os.path.join(BASE, "template.html"), encoding="utf-8") as f:
         tpl = f.read()
 
-    for ph in ("__CARDS_JSON__", "__TAROT_JSON__"):
+    with open(os.path.join(BASE, "pair_meanings.json"), encoding="utf-8") as f:
+        pairs = json.load(f)
+
+    for ph in ("__CARDS_JSON__", "__TAROT_JSON__", "__PAIR_JSON__"):
         if ph not in tpl:
             print("ERROR: placeholder", ph, "not found")
             sys.exit(1)
 
     out = tpl.replace("__CARDS_JSON__", json.dumps(imgs))
     out = out.replace("__TAROT_JSON__", json.dumps(tarot))
+    out = out.replace("__PAIR_JSON__", json.dumps(pairs, ensure_ascii=False))
 
     # 输出到仓库根目录的 index.html（GitHub Pages 入口）
     out_path = os.path.join(BASE, "..", "index.html")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(out)
 
-    print("OK -> %s (%.2f MB, %d lenormand + %d tarot images)" % (
-        out_path, os.path.getsize(out_path) / 1024 / 1024, len(imgs), len(tarot)))
+    print("OK -> %s (%.2f MB, %d lenormand + %d tarot images, %d pair meanings)" % (
+        out_path, os.path.getsize(out_path) / 1024 / 1024, len(imgs), len(tarot), len(pairs)))
 
 
 if __name__ == "__main__":
