@@ -223,29 +223,38 @@
   /* 牌面图片填满翻转容器，避免按原始尺寸渲染被裁切 */
   .flip-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .flip-face img.is-reversed { transform: rotate(180deg); }
-  /* 牌背：几何星纹 + 双线边框，主题色 */
+  /* 牌背：细线双框 + 四角回纹 + 中心曼陀罗星章（主题自适应） */
   .card-back {
     position: absolute; inset: 0;
     background:
-      radial-gradient(circle at 50% 50%, var(--chip-bg) 0 34%, transparent 35%),
-      repeating-linear-gradient(45deg, transparent 0 9px, var(--chip-line) 9px 10px),
-      repeating-linear-gradient(-45deg, transparent 0 9px, var(--chip-line) 9px 10px),
-      linear-gradient(145deg, var(--draw-bg-a), var(--draw-bg-b));
+      radial-gradient(ellipse at 50% 40%, var(--chip-bg) 0%, transparent 60%),
+      linear-gradient(155deg, var(--draw-bg-a), var(--draw-bg-b) 55%, var(--draw-bg-a));
     display: flex; align-items: center; justify-content: center;
+    color: var(--accent); overflow: hidden;
   }
   .card-back::before {
-    content: ""; position: absolute; inset: 7px;
+    content: ""; position: absolute; inset: 6px;
     border: 1px solid var(--chip-line); border-radius: 4px;
-    box-shadow: inset 0 0 0 4px var(--draw-bg-a), inset 0 0 0 5px var(--chip-line);
+    box-shadow: inset 0 0 0 3px var(--draw-bg-a), inset 0 0 0 4px var(--chip-line);
   }
-  .card-back .sigil {
-    font-size: 46px; color: var(--accent); line-height: 1;
-    text-shadow: 0 0 18px var(--btn-shadow);
-    animation: sigilSpin 3.2s linear infinite;
+  .cb-corner { position: absolute; width: 12px; height: 12px; opacity: .75; pointer-events: none; }
+  .cb-corner.tl { top: 11px; left: 11px; border-top: 1px solid var(--accent); border-left: 1px solid var(--accent); }
+  .cb-corner.tr { top: 11px; right: 11px; border-top: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+  .cb-corner.bl { bottom: 11px; left: 11px; border-bottom: 1px solid var(--accent); border-left: 1px solid var(--accent); }
+  .cb-corner.br { bottom: 11px; right: 11px; border-bottom: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+  .cb-emblem {
+    position: relative; z-index: 1; width: 68%; max-width: 92px; height: auto;
+    animation: cbSpin 26s linear infinite;
   }
-  html[data-mode="tarot"] .card-back .sigil { animation: sigilSpinGlow 3.2s linear infinite; }
-  @keyframes sigilSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
-  @keyframes sigilSpinGlow { 0% { transform: rotate(0) scale(1); filter: drop-shadow(0 0 4px var(--btn-shadow)); } 50% { transform: rotate(180deg) scale(1.14); filter: drop-shadow(0 0 14px var(--btn-shadow)); } 100% { transform: rotate(360deg) scale(1); filter: drop-shadow(0 0 4px var(--btn-shadow)); } }
+  .cb-ring { fill: none; stroke: currentColor; }
+  .cb-ring.o { stroke-width: .6; opacity: .5; }
+  .cb-ring.d { stroke-width: 1; stroke-dasharray: .6 5; stroke-linecap: round; opacity: .75; }
+  .cb-ring.i { stroke-width: .8; opacity: .8; }
+  .cb-rays { stroke: currentColor; stroke-width: .9; opacity: .8; }
+  .cb-star { fill: currentColor; filter: drop-shadow(0 0 4px var(--btn-shadow)); }
+  .cb-core { fill: var(--card-bg); }
+  html[data-mode="tarot"] .cb-emblem { filter: drop-shadow(0 0 6px var(--btn-shadow)); }
+  @keyframes cbSpin { to { transform: rotate(360deg); } }
   /* 洗牌蓄力：牌背轻浮 + 光晕呼吸 */
   .ritual-stage.shuffling { animation: cardFloat 1.6s ease-in-out infinite; }
   .ritual-stage.shuffling .flip-face.back { animation: backGlow 1.6s ease-in-out infinite; }
@@ -463,13 +472,103 @@
   .sr-cards.pos .sr-card, .sr-cards.grid3 .sr-card, .sr-cards.grid6 .sr-card { flex: none; }
   .sr-cards.pos .sr-card { width: 100%; }
   .sr-card .flip-stage { position: relative; width: 100%; aspect-ratio: var(--card-ratio); perspective: 900px; }
+  /* 牌阵动效：一摞牌堆在左侧蓄力 → 从左到右依次展开 → 翻面揭晓 + 炫光 */
+  .sr-cards { position: relative; }
+  .sr-cards .sr-card {
+    animation: none;
+    transition: transform .72s cubic-bezier(.2, .82, .25, 1), opacity .5s ease;
+    will-change: transform;
+  }
+  /* 蓄力：所有牌先叠到左侧同一点，露出牌背 */
+  .sr-card.dealing {
+    transform: translate(var(--deal-x, 0), var(--deal-y, 0)) scale(.76) rotate(var(--deal-rot, 0deg));
+    opacity: .97;
+  }
+  /* 归位到堆叠态时禁用过渡，保证是「瞬间叠好」而非飞过去 */
+  .sr-cards.no-trans .sr-card { transition: none; }
+  /* 蓄力光环与牌背呼吸（按 --wave 错相） */
+  .sr-card .flip-stage .aura {
+    position: absolute; inset: -14px; border-radius: 50%;
+    border: 1px solid var(--chip-line); opacity: 0; pointer-events: none;
+  }
+  .sr-card .flip-stage.shuffling { animation: cardFloat 1.7s ease-in-out infinite; animation-delay: var(--wave, 0s); }
+  .sr-card .flip-stage.shuffling .flip-face.back { animation: backGlow 1.7s ease-in-out infinite; animation-delay: var(--wave, 0s); }
+  .sr-card .flip-stage.shuffling .aura { animation: auraPulse 1.7s ease-out infinite; animation-delay: var(--wave, 0s); }
+  .sr-card .flip-stage.shuffling .aura::after {
+    content: ""; position: absolute; inset: 8px; border-radius: 50%;
+    border: 1px dashed var(--chip-line);
+  }
+  .sr-cards.dense .sr-card .aura { display: none; }
   .sr-card .flip-card { transform: rotateY(180deg); }
   .sr-card .flip-card.revealed { transform: rotateY(0deg); }
+  /* 到位瞬间的一次性炫光点 */
+  .sr-card.reveal-flash .flip-stage::after {
+    content: ""; position: absolute; inset: -7px; border-radius: 12px; pointer-events: none; z-index: 3;
+    box-shadow: 0 0 0 2px var(--gold), 0 0 30px 9px var(--btn-shadow);
+    animation: revealFlash .85s ease-out both;
+  }
+  @keyframes revealFlash {
+    0% { opacity: 1; transform: scale(.88); }
+    100% { opacity: 0; transform: scale(1.16); }
+  }
+  /* 群星晕染：从中心扩散的柔光晕 + 向外迸散的星点，替代线性扫光 */
+  .sr-cards.sweep::before,
+  .sr-cards.sweep::after {
+    content: ""; position: absolute; top: 50%; left: 50%; pointer-events: none;
+  }
+  /* 中心柔光晕染：从小扩散到大并淡出 */
+  .sr-cards.sweep::before {
+    width: 72%; max-width: 540px; aspect-ratio: 1; z-index: 5;
+    transform: translate(-50%, -50%) scale(.15);
+    background: radial-gradient(circle at 50% 50%,
+      var(--gold) 0%, var(--btn-shadow) 26%, transparent 64%);
+    filter: blur(12px);
+    animation: starBloom 1.6s cubic-bezier(.2, .6, .3, 1) both;
+  }
+  /* 群星：多颗星点从中心向外迸散、闪烁后淡出 */
+  .sr-cards.sweep::after {
+    width: 3px; height: 3px; z-index: 6; border-radius: 50%;
+    transform: translate(-50%, -50%) scale(.1);
+    background: var(--gold);
+    box-shadow:
+      -128px -70px 0 0 var(--gold),
+       -84px  38px 0 -1px var(--gold),
+       -40px -94px 0 0 var(--accent-soft),
+        12px -44px 0 1px var(--gold),
+        64px -82px 0 -1px var(--gold),
+       110px -26px 0 0 var(--gold),
+       146px  52px 0 -1px var(--gold),
+        86px  68px 0 0 var(--accent-soft),
+        30px  94px 0 0 var(--gold),
+       -28px  78px 0 -1px var(--gold),
+       -96px  90px 0 0 var(--gold),
+      -148px  24px 0 -1px var(--gold),
+       -60px -20px 0 1px var(--gold),
+        46px  14px 0 0 var(--accent-soft),
+         6px -108px 0 -1px var(--gold);
+    filter: blur(.5px);
+    animation: starScatter 1.7s cubic-bezier(.15, .55, .3, 1) both;
+  }
+  @keyframes starBloom {
+    0%   { transform: translate(-50%, -50%) scale(.15); opacity: 0; }
+    35%  { opacity: .55; }
+    100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+  }
+  @keyframes starScatter {
+    0%   { transform: translate(-50%, -50%) scale(.1); opacity: 0; }
+    28%  { opacity: .8; }
+    65%  { opacity: .45; }
+    100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+  }
+  /* 蓄力状态文案动态省略号 */
+  .sr-head .sr-sub.shuffling::after { content: ""; animation: dots 1.4s steps(4, end) infinite; }
   .sr-pos {
     display: inline-block; margin-bottom: 5px; font-size: 10.5px; letter-spacing: .4px;
     color: var(--accent); border: 1px solid var(--chip-line); background: var(--chip-bg);
     border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+    opacity: 0; transform: translateY(-4px); transition: opacity .4s ease, transform .4s ease;
   }
+  .sr-cards.result-in .sr-pos { opacity: 1; transform: none; }
   @keyframes flipIn { from { opacity: 0; transform: rotateY(80deg) scale(.85); } to { opacity: 1; transform: none; } }
   .sr-card img {
     width: 100%; display: block; border-radius: 6px;
@@ -1115,7 +1214,17 @@ function orientationHTML(orientation) {
 
 /* 牌背 HTML：洗牌阶段显示，翻转后露出牌面 */
 function cardBackHTML() {
-  return '<div class="flip-face back"><div class="card-back"><span class="sigil">✦</span></div></div>';
+  return '<div class="flip-face back"><div class="card-back">' +
+    '<span class="cb-corner tl"></span><span class="cb-corner tr"></span>' +
+    '<span class="cb-corner bl"></span><span class="cb-corner br"></span>' +
+    '<svg class="cb-emblem" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle class="cb-ring o" cx="50" cy="50" r="45"/>' +
+      '<circle class="cb-ring d" cx="50" cy="50" r="38"/>' +
+      '<circle class="cb-ring i" cx="50" cy="50" r="27"/>' +
+      '<path class="cb-rays" d="M50 23V35 M50 65V77 M23 50H35 M65 50H77 M30 30L39 39 M61 61L70 70 M70 30L61 39 M39 61L30 70" fill="none" stroke-linecap="round"/>' +
+      '<path class="cb-star" d="M50 31 L53.4 46.6 L69 50 L53.4 53.4 L50 69 L46.6 53.4 L31 50 L46.6 46.6 Z"/>' +
+      '<circle class="cb-core" cx="50" cy="50" r="3"/>' +
+    '</svg></div></div>';
 }
 function frontHTML(c, orientation) {
   var imageClass = orientation === "reversed" ? ' class="is-reversed"' : '';
@@ -1178,19 +1287,22 @@ function runSpread(s) {
   var isTarot = MODE === "tarot";
   var cards = shuffleDraw(s.count);
   var orientations = cards.map(drawOrientation);
+  var srSubEl = document.getElementById("srSub");
   setText("srTitle", s.name + " · 抽牌结果");
-  setText("srSub", "洗牌蓄力中 · 静心等待牌面揭晓…");
+  srSubEl.textContent = "牌已洗好 · 自左向右缓缓展开…";
+  srSubEl.classList.add("shuffling");
   document.getElementById("srCombos").classList.remove("show");
   document.getElementById("srComboList").innerHTML = "";
   srCards.className = "sr-cards " + s.layout;
   srCards.style.setProperty("--pos-cols", s.cols || 3);
-  // 阶段一：全部牌背，洗牌蓄力
+  srCards.classList.remove("sweep", "no-trans", "result-in");
+  // 阶段一：先按最终布局生成，露出牌背
   srCards.innerHTML = cards.map(function (c, i) {
     var style = "";
     var posTag = "";
     if (s.layout === "pos" && s.pos && s.pos[i]) {
       style += ";grid-area:" + s.pos[i][0] + " / " + s.pos[i][1];
-      if (s.labels && s.labels[i]) posTag = '<div class="sr-pos">' + s.labels[i] + "</div>";
+      if (s.labels && s.labels[i]) posTag = '<div class="sr-pos pos-tag">' + s.labels[i] + "</div>";
     }
     return '<div class="sr-card" style="' + style + '">' +
       posTag +
@@ -1202,27 +1314,50 @@ function runSpread(s) {
   srBox.classList.remove("show");
   void srBox.offsetWidth;
   srBox.classList.add("show");
-  // 阶段二：3 秒蓄力后，逐张翻牌
+  // 测量每张牌的最终位置，令所有牌瞬间叠到画板正中心（堆叠时才看得见「一摞」）
+  var allCards = srCards.querySelectorAll(".sr-card");
+  var rect = srCards.getBoundingClientRect();
+  var stackX = rect.left + rect.width / 2;
+  var stackY = rect.top + rect.height / 2;
+  srCards.classList.add("no-trans");
+  for (var i = 0; i < allCards.length; i++) {
+    var el = allCards[i];
+    var r = el.getBoundingClientRect();
+    el.style.setProperty("--deal-x", (stackX - (r.left + r.width / 2)).toFixed(1) + "px");
+    el.style.setProperty("--deal-y", (stackY - (r.top + r.height / 2)).toFixed(1) + "px");
+    el.style.setProperty("--deal-rot", (((i % 7) - 3) * 2.2).toFixed(1) + "deg");
+    el.style.setProperty("--wave", (i * .055).toFixed(2) + "s");
+    el.style.zIndex = String(i + 1);
+    el.classList.add("dealing");
+  }
+  void srCards.offsetWidth;
+  srCards.classList.remove("no-trans");
+  // 阶段二：3 秒蓄力后，从左到右依次展开并翻面
   setTimeout(function () {
     if (token !== spreadToken) return;
+    srSubEl.classList.remove("shuffling");
     setText("srSub", "共 " + s.count + " 张 · 不重复抽取" + (isTarot ? " · 含正逆位 · 只看牌面，不给解释" : " · 附邻牌组合释义"));
-    var stages = srCards.querySelectorAll(".flip-stage");
-    var cards2 = srCards.querySelectorAll(".sr-card");
-    for (var i = 0; i < stages.length; i++) {
-      stages[i].classList.remove("shuffling");
-      (function (el, idx, cardEl) {
+    srCards.classList.remove("sweep"); void srCards.offsetWidth; srCards.classList.add("sweep");
+    var stagger = s.count > 20 ? 24 : (s.count > 9 ? 50 : 85);
+    for (var i = 0; i < allCards.length; i++) {
+      (function (el, idx) {
         setTimeout(function () {
           if (token !== spreadToken) return;
-          el.querySelector(".flip-card").classList.add("revealed");
-          if (cardEl) { var lab = cardEl.querySelector(".sr-label"); if (lab) lab.classList.add("show"); }
-        }, Math.min(idx * (s.count > 20 ? 12 : 70), 1000));
-      })(stages[i], i, cards2[i]);
+          el.classList.remove("dealing");
+          el.classList.add("reveal-flash");
+          var st = el.querySelector(".flip-stage"); if (st) st.classList.remove("shuffling");
+          var fc = el.querySelector(".flip-card"); if (fc) fc.classList.add("revealed");
+          var lab = el.querySelector(".sr-label"); if (lab) lab.classList.add("show");
+        }, idx * stagger);
+      })(allCards[i], i);
     }
-    var fade = Math.min((stages.length - 1) * (s.count > 20 ? 12 : 70), 1000) + 450;
+    var done = (allCards.length - 1) * stagger + 800;
     setTimeout(function () {
       if (token !== spreadToken) return;
+      srCards.classList.remove("sweep");
+      srCards.classList.add("result-in");
       renderCombos(s, cards);
-    }, fade);
+    }, done);
   }, 3000);
 }
 
