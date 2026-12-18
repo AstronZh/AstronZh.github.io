@@ -154,11 +154,6 @@
   .hero .sub {
     font-size: clamp(15px, 2.5vw, 18px); color: var(--ink-soft); letter-spacing: 2px;
   }
-  .hero .note {
-    max-width: 640px; margin: 18px auto 0; font-size: 14px; color: var(--ink-faint);
-    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    padding: 12px 8px;
-  }
   .hero .stats { display: flex; justify-content: center; gap: 36px; margin-top: 26px; flex-wrap: wrap; }
   .hero .stat b { display: block; font-size: 26px; color: var(--accent); font-weight: normal; }
   .hero .stat span { font-size: 12.5px; color: var(--ink-faint); letter-spacing: 2px; }
@@ -481,7 +476,7 @@
   }
   /* 蓄力：所有牌先叠到左侧同一点，露出牌背 */
   .sr-card.dealing {
-    transform: translate(var(--deal-x, 0), var(--deal-y, 0)) scale(.76) rotate(var(--deal-rot, 0deg));
+    transform: translate(var(--deal-x, 0), var(--deal-y, 0)) scale(.96) rotate(var(--deal-rot, 0deg));
     opacity: .97;
   }
   /* 归位到堆叠态时禁用过渡，保证是「瞬间叠好」而非飞过去 */
@@ -598,35 +593,33 @@
     content: "✦"; color: var(--gold); font-size: 13px;
     text-shadow: 0 0 8px var(--btn-shadow);
   }
-  .combo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .combo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  /* 每组释义做成一张牌：牌面渐变底 + 细双框内嵌，去掉竖色条 */
   .combo-item {
     position: relative;
-    background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 11px 13px 12px 16px; font-size: 13px; line-height: 1.7; color: var(--ink-soft);
+    background: linear-gradient(155deg, var(--draw-bg-a), var(--draw-bg-b) 55%, var(--draw-bg-a));
+    border: 1px solid var(--chip-line); border-radius: 10px;
+    padding: 14px 15px 15px; font-size: 13px; line-height: 1.75; color: var(--ink-soft);
+    box-shadow: inset 0 0 0 3px var(--draw-bg-a), inset 0 0 0 4px var(--chip-line);
     transition: transform .2s ease, box-shadow .2s ease;
   }
-  .combo-item::before {
-    content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
-    width: 2px; border-radius: 2px; background: var(--gold); opacity: .75;
+  .combo-item:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 0 0 3px var(--draw-bg-a), inset 0 0 0 4px var(--chip-line), var(--shadow), 0 0 18px var(--btn-shadow);
   }
-  .combo-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
   .combo-item .combo-pair {
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--chip-line);
   }
-  .combo-item .combo-pair .combo-idx {
-    font-size: 10px; color: var(--ink-faint); margin-right: 2px; font-variant-numeric: tabular-nums;
-  }
+  /* 牌名与数字保留排版，去掉气泡外框 */
   .combo-item .combo-pair b {
-    font-weight: normal; font-size: 12px; color: var(--ink);
-    background: var(--chip-bg); border: 1px solid var(--chip-line); border-radius: 999px;
-    padding: 2px 8px; white-space: nowrap;
+    font-weight: normal; font-size: 12.5px; color: var(--ink); white-space: nowrap;
   }
   .combo-item .combo-pair b em {
     font-style: normal; color: var(--accent); margin-right: 4px; font-variant-numeric: tabular-nums;
   }
-  .combo-item .combo-pair i { font-style: normal; color: var(--gold); font-size: 12px; }
-  .combo-item.missing { opacity: .55; font-style: italic; }
-  .combo-item.missing::before { background: var(--ink-faint); }
+  .combo-item .combo-pair i { font-style: normal; color: var(--gold); font-size: 13px; }
+  .combo-item.missing { opacity: .6; font-style: italic; }
 
   /* ---------- 页脚 ---------- */
   footer {
@@ -732,7 +725,6 @@
   <div class="eyebrow" id="heroEyebrow">PETIT LENORMAND</div>
   <h1 id="heroTitle">Ewan的神奇Tools</h1>
   <div class="sub" id="heroSub">36 张牌意象、解释与塔罗对应</div>
-  <p class="note" id="heroNote">说明：雷诺曼与塔罗没有官方统一对应表。本页按"功能相似、意象相近"搭建，仅作学习脚手架，解雷诺曼时不要硬套塔罗牌义。牌面选自 1799 年约翰·卡斯帕·黑希特尔《希望之戏》（Das Spiel der Hofnung）古典原版——雷诺曼牌的源头，属公共领域。</p>
   <div class="stats">
     <div class="stat"><b id="stat1">36</b><span id="stat1Label">张牌</span></div>
     <div class="stat"><b id="stat2">36</b><span id="stat2Label">张公版牌面</span></div>
@@ -990,7 +982,6 @@ function imgOf(c) {
 var COPY = {
   lenormand: {
     eyebrow: "PETIT LENORMAND", title: "Ewan的神奇Tools",
-    note: "说明：雷诺曼与塔罗没有官方统一对应表。本页按「功能相似、意象相近」搭建，仅作学习脚手架，解雷诺曼时不要硬套塔罗牌义。牌面选自 1799 年约翰·卡斯帕·黑希特尔《希望之戏》（Das Spiel der Hofnung）古典原版——雷诺曼牌的源头，属公共领域。",
     s1: "36", s1l: "张牌", s2: "36", s2l: "张公版牌面", s3: "7", s3l: "种牌阵方法",
     drawTitle: "随机抽一张牌", drawTip: "不看牌义先猜意思，再对照下方笔记 —— 记忆牌义最快的方式",
     spKicker: "SPREADS & PRACTICE", spTitle: "牌阵与学习方法", spSub: "从两张牌开始，像造句一样读牌 · 点击任意牌阵即可真实抽牌 · 附邻牌组合释义",
@@ -1007,7 +998,6 @@ var COPY = {
   },
   tarot: {
     eyebrow: "RIDER-WAITE TAROT", title: "Ewan的神奇Tools",
-    note: "说明：采用韦特塔罗（Rider-Waite-Smith）体系，22 张大阿卡纳 + 56 张小阿卡纳，共 78 张。牌义按通行教材整理，正位与逆位并列供参考；不同流派解读略有差异，建议结合牌阵与直觉理解。牌面为经典韦特牌图。",
     s1: "78", s1l: "张牌", s2: "22+56", s2l: "大阿卡纳+小阿卡纳", s3: "7", s3l: "种牌阵方法",
     drawTitle: "随机抽一张牌", drawTip: "抽到后先看牌面意象，再对照下方正位/逆位笔记",
     spKicker: "SPREADS & PRACTICE", spTitle: "牌阵抽牌", spSub: "点击任意牌阵即可真实抽牌 · 只看牌面，不给解释",
@@ -1294,15 +1284,14 @@ function renderCombos(s, cards) {
   }
   var pairs = neighborPairs(s, cards);
   if (!pairs.length) { box.classList.remove("show"); list.innerHTML = ""; return; }
-  var html = pairs.map(function (p, idx) {
+  var html = pairs.map(function (p) {
     var a = cards[p[0]], b = cards[p[1]];
     var mean = PAIR_MEANINGS[a.n + "-" + b.n];
     var tag = function (c) {
       return "<b><em>" + c.n + "</em>" + c.name + "</b>";
     };
     return '<div class="combo-item' + (mean ? "" : " missing") + '">' +
-      '<div class="combo-pair"><span class="combo-idx">' + (idx + 1) + "</span>" +
-      tag(a) + "<i>＋</i>" + tag(b) + "</div>" +
+      '<div class="combo-pair">' + tag(a) + "<i>＋</i>" + tag(b) + "</div>" +
       (mean ? mean : "（未导入该组合释义）") + "</div>";
   }).join("");
   title.textContent = "邻牌组合释义 · " + pairs.length + " 组";
@@ -1500,7 +1489,6 @@ function applyMode(mode) {
   setText("heroEyebrow", cp.eyebrow);
   setText("heroTitle", cp.title);
   setText("heroSub", cp.sub);
-  setText("heroNote", cp.note);
   setText("stat1", cp.s1); setText("stat1Label", cp.s1l);
   setText("stat2", cp.s2); setText("stat2Label", cp.s2l);
   setText("stat3", cp.s3); setText("stat3Label", cp.s3l);
